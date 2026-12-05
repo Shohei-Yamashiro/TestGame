@@ -20,7 +20,7 @@ Grok Build（旧 Cursor）固有のルールは `.cursor/rules/` にあります
 - テスト：`tests/run_tests.ps1` が正（CI も同じ）。ハブの形の入口 `bash tests/run_tests.sh <Godot>` もこれを呼ぶ（PowerShell 7 が要る）。ヘッドレスは `--fixed-fps 60`
 - 書き出し〜zip：`tools/export/export_windows.ps1`。`build\` に加えて `dist\releases\<版>\` に zip と案内 PDF を置き、SHA256 を表示する。版は `project.godot` の `config/version`
 - GitHub Releases：タグ `v*` の push で `.github/workflows/release.yml` が zip と PDF を公開する。タグの push はオーナーの明示の指示を受けてから
-- itch.io へのアップロード：`tools/push-itch.ps1`、自動実行は GitHub Actions の `Release to itch.io`（`.github/workflows/itch.yml`、手動実行。既定はテスト用ページ）。本番ページへの push はハブの承認ファイルが approved のときだけ
+- itch.io へのアップロード：`tools/push-itch.ps1`、自動実行は GitHub Actions の `Release to itch.io`（`.github/workflows/itch.yml`、手動実行）。ページは1つで、公開まで Draft。ページの公開はハブの承認ファイルが approved になってからオーナーが行う
 - ストア画像：`tools/store/capture_store_shots.gd`（ウィンドウが要る。`--fixed-fps 60`）
 - 手触りの確認：`tools\run.bat`（固定したブランチ、なければ `main` で起動。固定が2件以上なら番号で選ぶ）。確認を頼むスレッドは `tools\play.cmd T-... -Pin -Note "PR #.."` で固定を足すだけで、オーナーのフォルダを切り替えない。撮影や zip はスレッドが `git worktree` の別フォルダで行う（ハブの `rules/godot.md` 8章）。`play.ps1` は実行ポリシーで止まるので必ず `play.cmd` 経由で呼ぶ
 - コミット：`[dev] T-YYYYMMDD-NNN 内容`。生成物（`.godot/`・`build/`・`dist/`）は入れない

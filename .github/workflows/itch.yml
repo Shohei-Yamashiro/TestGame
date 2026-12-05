@@ -3,21 +3,14 @@ name: Release to itch.io
 # Run by hand: Actions > Release to itch.io > Run workflow.
 # Builds the Windows zip with tools/export/export_windows.ps1 and pushes it with tools/push-itch.ps1.
 # (GitHub Releases is a separate workflow, release.yml, run by pushing a v* tag.)
-# staging (default) = the private Draft page; production = the live page (needs an approved hub approval file).
+# One page (shohei-yamashiro/neon-geometry). It stays Draft until the owner publishes it after the hub approval.
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: 'staging / production / none (build and show channels only)'
-        type: choice
-        options: [staging, production, none]
-        default: staging
-      approval:
-        description: 'production only: approved hub file id (A-YYYYMMDD-NNN)'
-        required: false
-      confirm_version:
-        description: 'production only: type the version in project.godot (e.g. 1.0.0)'
-        required: false
+      push:
+        description: 'Push to itch.io (off = build only and show channels)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -42,10 +35,6 @@ jobs:
         shell: pwsh
         run: |
           if (-not $env:BUTLER_API_KEY) { Write-Error 'Secret BUTLER_API_KEY is not set (Settings > Secrets and variables > Actions).'; exit 1 }
-          if ('${{ inputs.target }}' -eq 'production') {
-            if ('${{ inputs.approval }}' -notmatch '^A-\d{8}-\d{3}$') { Write-Error 'production needs an approval id A-YYYYMMDD-NNN'; exit 1 }
-            if (-not '${{ inputs.confirm_version }}') { Write-Error 'production needs confirm_version'; exit 1 }
-          }
 
       - name: Cache Godot and export templates
         id: cache-godot
@@ -108,14 +97,10 @@ jobs:
           ./tools/export/export_windows.ps1 -Godot $godot
 
       - name: Push
-        if: inputs.target != 'none'
+        if: inputs.push
         shell: pwsh
         run: |
-          $common = @{}
-          if ('${{ inputs.target }}' -eq 'production') {
-            $common = @{ Production = $true; Approval = '${{ inputs.approval }}'; ConfirmVersion = '${{ inputs.confirm_version }}' }
-          }
-          ./tools/push-itch.ps1 @common
+          ./tools/push-itch.ps1
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Channels
@@ -123,7 +108,6 @@ jobs:
         shell: pwsh
         run: |
           if (-not $env:BUTLER) { exit 0 }
-          & $env:BUTLER status shohei-yamashiro/neon-geometry-staging
           & $env:BUTLER status shohei-yamashiro/neon-geometry
 
       - name: Keep the zips
