@@ -1,0 +1,118 @@
+name: Release to itch.io
+
+# Run by hand: Actions > Release to itch.io > Run workflow.
+# Builds the Windows zip with tools/export/export_windows.ps1 and pushes it with tools/push-itch.ps1.
+# (GitHub Releases is a separate workflow, release.yml, run by pushing a v* tag.)
+# One page (shohei-yamashiro/neon-geometry). It stays Draft until the owner publishes it after the hub approval.
+on:
+  workflow_dispatch:
+    inputs:
+      push:
+        description: 'Push to itch.io (off = build only and show channels)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-release
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check inputs
+        shell: pwsh
+        run: |
+          if (-not $env:BUTLER_API_KEY) { Write-Error 'Secret BUTLER_API_KEY is not set (Settings > Secrets and variables > Actions).'; exit 1 }
+
+      - name: Cache Godot and export templates
+        id: cache-godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/AppData/Roaming/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-windows-itch
+
+      - name: Download Godot and export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $v = $env:GODOT_VERSION
+          $base = "https://github.com/godotengine/godot/releases/download/$v-stable"
+          # Saved to a file first: Invoke-WebRequest returns this .txt as bytes, not text.
+          $sumsFile = Join-Path $env:RUNNER_TEMP 'SHA512-SUMS.txt'
+          Invoke-WebRequest "$base/SHA512-SUMS.txt" -OutFile $sumsFile
+          $sums = Get-Content $sumsFile
+          function Get-Verified([string]$Name) {
+            Invoke-WebRequest "$base/$Name" -OutFile $Name
+            $line = $sums | Where-Object { ($_.Trim() -split '\s+')[-1] -eq $Name } | Select-Object -First 1
+            if (-not $line) { throw "No checksum listed for $Name" }
+            $expected = ($line.Trim() -split '\s+')[0].ToLower()
+            $actual = (Get-FileHash $Name -Algorithm SHA512).Hash.ToLower()
+            if (-not $expected -or $actual -ne $expected) { throw "Checksum mismatch: $Name" }
+          }
+          $godotDir = Join-Path $HOME 'godot'
+          New-Item -ItemType Directory -Path $godotDir -Force | Out-Null
+          Set-Location $godotDir
+          Get-Verified "Godot_v$v-stable_win64.exe.zip"
+          Expand-Archive "Godot_v$v-stable_win64.exe.zip" -DestinationPath . -Force
+          Remove-Item "Godot_v$v-stable_win64.exe.zip"
+          Get-Verified "Godot_v$v-stable_export_templates.tpz"
+          Expand-Archive "Godot_v$v-stable_export_templates.tpz" -DestinationPath tpl -Force
+          $dest = Join-Path $env:APPDATA "Godot\export_templates\$v.stable"
+          New-Item -ItemType Directory -Path $dest -Force | Out-Null
+          Move-Item tpl/templates/* $dest -Force
+          Remove-Item tpl, "Godot_v$v-stable_export_templates.tpz" -Recurse -Force
+
+      - name: Install butler
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $dir = Join-Path $HOME 'butler'
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          Invoke-WebRequest 'https://broth.itch.zone/butler/windows-amd64/LATEST/archive/default' -OutFile "$dir/butler.zip"
+          Expand-Archive "$dir/butler.zip" -DestinationPath $dir -Force
+          "BUTLER=$dir\butler.exe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          & "$dir\butler.exe" -V
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $godot = Join-Path $HOME "godot\Godot_v$($env:GODOT_VERSION)-stable_win64_console.exe"
+          ./tools/export/export_windows.ps1 -Godot $godot
+
+      - name: Push
+        if: inputs.push
+        shell: pwsh
+        run: |
+          ./tools/push-itch.ps1
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Channels
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not $env:BUTLER) { exit 0 }
+          & $env:BUTLER status shohei-yamashiro/neon-geometry
+
+      - name: Keep the zips
+        uses: actions/upload-artifact@v5
+        with:
+          name: neon-geometry-windows
+          path: dist/releases/
+          retention-days: 7
