@@ -56,6 +56,7 @@
 |---|---|
 | `run.bat`・`run.ps1` | 手触り確認の起動（固定したブランチ、なければ main）。体験版はなし |
 | `play.cmd`・`play.ps1` | 手触り確認の固定の管理（`-Pin -Note`・`-List`・`-Unpin`） |
+| `push-itch.ps1` | itch.io への butler push（既定は非公開のテスト用ページ、`-Production` は承認ファイルの id が要る） |
 | `export/export_windows.ps1` | 書き出し〜zip。`build\` と `dist\releases\<版>\` に出し、SHA256 を表示 |
 | `docs/build-docs.ps1`・`pdf2png.ps1` | 案内 PDF の印刷（Edge）と確認用の画像化 |
 | `licenses/generate_notices.gd` | `THIRD-PARTY-NOTICES.txt` の生成 |
@@ -65,4 +66,5 @@
 ## 5. CI（`.github/workflows/`）
 - `ci.yml`：push・PR で `tests/run_tests.ps1`（Linux、Godot 4.7.2）
 - `release.yml`：タグ `v*` で Windows 書き出し → GitHub Releases に zip と PDF
+- `itch.yml`：手動実行の「Release to itch.io」。書き出し→`push-itch.ps1`（staging／production／none）。Secrets の `BUTLER_API_KEY` が要る
 - `reminders.yml`：期日つきの確認（issue #5 の Ubuntu 26 移行）
