@@ -3,7 +3,7 @@
 作業の前にこのファイルを読み、触る場所の当たりを付けてから、必要なファイルだけ開いてください。
 構成を変えたら（ファイルの追加・削除・役割の変更、画面・武器・敵の追加）、同じ PR でこのファイルも更新してください。
 
-最終更新：2026-12-05（T-20261205-006）
+最終更新：2026-12-05（T-20261205-007）
 
 ## 1. 全体像
 - Godot 4.7.2、GDScript のみ。3分間のサバイバー系アクション（攻撃は自動、移動だけ操作）
@@ -56,12 +56,15 @@
 |---|---|
 | `run.bat`・`run.ps1` | 手触り確認の起動（固定したブランチ、なければ main）。体験版はなし |
 | `play.cmd`・`play.ps1` | 手触り確認の固定の管理（`-Pin -Note`・`-List`・`-Unpin`） |
+| `push-itch.ps1` | itch.io への butler push（ページは `neon-geometry` の1つ。公開までは Draft。テスト用ページは置かない） |
 | `export/export_windows.ps1` | 書き出し〜zip。`build\` と `dist\releases\<版>\` に出し、SHA256 を表示 |
 | `docs/build-docs.ps1`・`pdf2png.ps1` | 案内 PDF の印刷（Edge）と確認用の画像化 |
 | `licenses/generate_notices.gd` | `THIRD-PARTY-NOTICES.txt` の生成 |
 | `audio/generate_audio.gd`・`synth.gd` | 効果音と BGM の合成 |
+| `store/capture_store_shots.gd` | ストア画像の撮影（ウィンドウが要る）。`dist/store-images/<版>/` の `ja/`（載せる画像を番号順）・`square/`・`cover/`（itch.io 630×500 の候補）・`candidates/` |
 
 ## 5. CI（`.github/workflows/`）
 - `ci.yml`：push・PR で `tests/run_tests.ps1`（Linux、Godot 4.7.2）
 - `release.yml`：タグ `v*` で Windows 書き出し → GitHub Releases に zip と PDF
+- `itch.yml`：手動実行の「Release to itch.io」。書き出し→`push-itch.ps1`（push のオン・オフ）。Secrets の `BUTLER_API_KEY` が要る
 - `reminders.yml`：期日つきの確認（issue #5 の Ubuntu 26 移行）
