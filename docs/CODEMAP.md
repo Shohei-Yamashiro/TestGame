@@ -3,7 +3,7 @@
 作業の前にこのファイルを読み、触る場所の当たりを付けてから、必要なファイルだけ開いてください。
 構成を変えたら（ファイルの追加・削除・役割の変更、画面・武器・敵の追加）、同じ PR でこのファイルも更新してください。
 
-最終更新：2026-12-05（T-20261205-006）
+最終更新：2026-12-05（T-20261205-007）
 
 ## 1. 全体像
 - Godot 4.7.2、GDScript のみ。3分間のサバイバー系アクション（攻撃は自動、移動だけ操作）
@@ -60,6 +60,7 @@
 | `docs/build-docs.ps1`・`pdf2png.ps1` | 案内 PDF の印刷（Edge）と確認用の画像化 |
 | `licenses/generate_notices.gd` | `THIRD-PARTY-NOTICES.txt` の生成 |
 | `audio/generate_audio.gd`・`synth.gd` | 効果音と BGM の合成 |
+| `store/capture_store_shots.gd` | ストア画像の撮影（ウィンドウが要る）。`dist/store-images/<版>/` の `ja/`（載せる画像を番号順）・`square/`・`cover/`（itch.io 630×500 の候補）・`candidates/` |
 
 ## 5. CI（`.github/workflows/`）
 - `ci.yml`：push・PR で `tests/run_tests.ps1`（Linux、Godot 4.7.2）
