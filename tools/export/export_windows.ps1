@@ -1,5 +1,6 @@
 # Builds the Windows release into build/windows and zips it for distribution.
 # The game is a single .exe (the PCK is embedded); licence notices and portfolio docs go alongside it.
+# The zip is also copied to dist\releases\<version>\ with the guide PDF, and its SHA256 is printed.
 # Needs the Godot 4.7.2 export templates (Editor > Manage Export Templates, or extract the .tpz into
 # %APPDATA%\Godot\export_templates\4.7.2.stable).
 # Needs Microsoft Edge to print the guide PDF (tools/docs/build-docs.ps1).
@@ -43,5 +44,21 @@ $zip = Join-Path $project "build\NEON_GEOMETRY-$version-windows.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $out "*") -DestinationPath $zip
 Get-ChildItem $out | Format-Table Name, Length -AutoSize | Out-String | Write-Host
+
+# Keep a copy per version under dist\releases\<version>\ (the hub's release layout).
+# dist\ gets a .gdignore so Godot never scans the archives as project files.
+$distRoot = Join-Path $project "dist"
+$releaseDir = Join-Path $distRoot "releases\$version"
+New-Item -ItemType Directory -Force $releaseDir | Out-Null
+$gdignore = Join-Path $distRoot ".gdignore"
+if (-not (Test-Path $gdignore)) { New-Item -ItemType File $gdignore | Out-Null }
+Copy-Item $zip $releaseDir -Force
+Copy-Item $guidePdf $releaseDir -Force
+$releaseZip = Join-Path $releaseDir (Split-Path $zip -Leaf)
+$hash = (Get-FileHash $releaseZip -Algorithm SHA256).Hash
+$sizeMb = [math]::Round((Get-Item $releaseZip).Length / 1MB, 1)
+
 Write-Host "ZIP $zip"
 Write-Host "PDF $pdfBesideZip"
+Write-Host "RELEASE $releaseZip"
+Write-Host "    $sizeMb MB, SHA256 $hash"

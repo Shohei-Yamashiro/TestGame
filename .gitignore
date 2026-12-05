@@ -4,6 +4,7 @@
 
 # Export output (tools/export/export_windows.ps1)
 /build/
+/dist/
 
 # Windows shortcuts are machine-specific
 *.lnk
