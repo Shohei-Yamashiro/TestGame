@@ -1,0 +1,67 @@
+# CODEMAP（コードの地図）
+
+作業の前にこのファイルを読み、触る場所の当たりを付けてから、必要なファイルだけ開いてください。
+構成を変えたら（ファイルの追加・削除・役割の変更、画面・武器・敵の追加）、同じ PR でこのファイルも更新してください。
+
+最終更新：2026-12-05（T-20261205-006）
+
+## 1. 全体像
+- Godot 4.7.2、GDScript のみ。3分間のサバイバー系アクション（攻撃は自動、移動だけ操作）
+- 画面は 1280×720（stretch：canvas_items、リサイズ不可）。レンダラーは Forward+（Windows は D3D12）、HDR 2D でグロー
+- 外部の画像・音声素材はなし。見た目はコード描画、効果音と BGM は `tools/audio/` の自作シンセで WAV を作って `assets/audio/` に置く
+- 調整値は `scripts/balance.gd`、色とアートの決まりは `scripts/palette.gd` に集めてある
+- 文言は日本語のみ（翻訳キーは未導入）。セーブは `user://save.cfg`（`%APPDATA%\NEON GEOMETRY`）
+
+## 2. フォルダ
+| 場所 | 中身 |
+|---|---|
+| `scenes/main.tscn` | メインシーン。ルートに `scripts/game.gd` |
+| `scenes/ui/*.tscn` | UI 画面（タイトル・HUD・レベルアップ・リザルト・ポーズ・ライブラリ・ライセンス）と共通テーマ `ui_theme.tres` |
+| `scripts/game.gd` | 進行の中心：開始・ポーズ・終了、敵の押し合い、経験値と回復、レベルアップの候補、UI の切り替え |
+| `scripts/balance.gd` | 武器・パッシブ・敵・出現・スコアの調整値の表 |
+| `scripts/palette.gd` | 色定義とアートの決まり（味方は寒色・偶数角、敵は暖色・奇数角） |
+| `scripts/spawner.gd` | 敵の出現（画面端の群れ・包囲リング）と、離れすぎた敵の呼び戻し |
+| `scripts/player.gd` | 自機（移動・HP・再生） |
+| `scripts/enemy.gd`・`enemy_shot.gd` | 敵（追跡・突進・砲台）と敵弾（周回シールドで反射） |
+| `scripts/gem.gd`・`heal_pickup.gd` | 経験値（段階表示と合体）・回復アイテム |
+| `scripts/bullet.gd` | 自機の弾 |
+| `scripts/weapons/` | 武器。`weapon.gd` が基底。blaster（ブラスター）・homing＋missile（誘導弾）・orbit（周回シールド）・nova（衝撃波）・wings（光の翼）・laser（レーザー）・chain（連鎖電撃）・tesseract（テセラクト）・mine（設置機雷）・drain（ドレインリンク） |
+| `scripts/camera_rig.gd` | カメラ（進行方向への先回り・揺れ） |
+| `scripts/score_store.gd` | ハイスコア TOP10 の記録と保存（旧 TestGame の保存先からの引き継ぎも） |
+| `scripts/audio.gd` | 効果音と BGM の再生 |
+| `scripts/background.gd`・`fx.gd`・`fx_particles.gdshader` | 背景とパーティクル |
+| `scripts/item_icon.gd` | 武器・パッシブのアイコン描画 |
+| `scripts/title_deco.gd` | タイトルのネオンロゴ |
+| `scripts/licenses.gd` | ゲーム内のライセンス表示の中身 |
+| `scripts/ui/` | UI 画面ごとのスクリプト（シーンと同名。`status_panel.gd` は HUD 左上、`ui_text.gd` は共通の文字列処理） |
+| `assets/fonts/` | M PLUS 1・Noto Sans Symbols 2（OFL） |
+| `assets/audio/` | 生成した効果音と BGM（`tools/audio/generate_audio.gd` の出力） |
+| `docs/distribution/` | zip に入れる README.txt・LICENSE.txt（日本語） |
+| `docs/portfolio/` | 案内 PDF の原稿 `guide.html` と、PDF の日本語ファイル名 |
+
+## 3. テスト（`tests/`）
+| ファイル | 役割 |
+|---|---|
+| `run_tests.ps1` | 一括実行（CI も使う）。`-Quick`・`-UpdateBaseline`・`-Perf` |
+| `run_tests.sh` | ハブの形の入口。`run_tests.ps1` を呼ぶだけ |
+| `check_scripts.gd` | 全スクリプト・シーンが読み込めるか |
+| `unit_tests.gd` | 回帰テスト（表の整合性・アートの決まり・出現・ランキング・経験値合体など） |
+| `smoke.gd` | 全武器スペシャルで 60 秒 |
+| `bot.gd`・`bot_baseline.txt` | 固定シードのボット。基準値との差は警告のみ |
+| `passive_study.*`・`bot_summary.ps1` | バランス調整用（CI では実行しない） |
+| `visual/` | ウィンドウを開いて撮る確認用（CI では実行しない） |
+
+## 4. ツール（`tools/`、書き出しに含めない）
+| ファイル | 役割 |
+|---|---|
+| `run.bat`・`run.ps1` | 手触り確認の起動（固定したブランチ、なければ main）。体験版はなし |
+| `play.cmd`・`play.ps1` | 手触り確認の固定の管理（`-Pin -Note`・`-List`・`-Unpin`） |
+| `export/export_windows.ps1` | 書き出し〜zip。`build\` と `dist\releases\<版>\` に出し、SHA256 を表示 |
+| `docs/build-docs.ps1`・`pdf2png.ps1` | 案内 PDF の印刷（Edge）と確認用の画像化 |
+| `licenses/generate_notices.gd` | `THIRD-PARTY-NOTICES.txt` の生成 |
+| `audio/generate_audio.gd`・`synth.gd` | 効果音と BGM の合成 |
+
+## 5. CI（`.github/workflows/`）
+- `ci.yml`：push・PR で `tests/run_tests.ps1`（Linux、Godot 4.7.2）
+- `release.yml`：タグ `v*` で Windows 書き出し → GitHub Releases に zip と PDF
+- `reminders.yml`：期日つきの確認（issue #5 の Ubuntu 26 移行）
