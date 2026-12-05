@@ -23,7 +23,7 @@ const LAYOUTS := {
 		"logo_center": Vector2(0.5, 0.25),
 		"logo_width": 0.86,
 		"player": Vector2(0.5, 0.66),
-		"swarm": 150,
+		"swarm": 70,
 		"unit": 1.0,
 	},
 	"cover": {
@@ -32,7 +32,7 @@ const LAYOUTS := {
 		"logo_center": Vector2(0.5, 0.3),
 		"logo_width": 0.9,
 		"player": Vector2(0.5, 0.72),
-		"swarm": 110,
+		"swarm": 50,
 		"unit": 1.0,
 	},
 	"banner": {
@@ -40,8 +40,8 @@ const LAYOUTS := {
 		"size": Vector2i(960, 300),
 		"logo_center": Vector2(0.5, 0.44),
 		"logo_width": 0.6,
-		"player": Vector2(-1, -1),
-		"swarm": 90,
+		"player": Vector2(0.1, 0.5),
+		"swarm": 40,
 		"unit": 1.8,
 	},
 }
@@ -210,7 +210,7 @@ class KeyArt extends Node2D:
 				continue
 			var overlaps := false
 			for other in placed:
-				if at.distance_to(Vector2(other.x, other.y)) < radius + other.z + 4.0 * _unit:
+				if at.distance_to(Vector2(other.x, other.y)) < radius + other.z + 22.0 * _unit:
 					overlaps = true
 					break
 			if overlaps:
