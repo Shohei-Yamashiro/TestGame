@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このゲーム（NEON GEOMETRY、ハブでの slug：`neon-geometry`、リポジトリ名：TestGame）は統合AI開発環境で開発しています。Claude Code・Grok Build（旧 Cursor）などの AI は、作業の前に次を読んでください。
+このゲーム（NEON GEOMETRY、ハブでの slug：`neon-geometry`、リポジトリ：`Shohei-Yamashiro/neon-geometry`、旧名 TestGame）は統合AI開発環境で開発しています。Claude Code・Grok Build（旧 Cursor）などの AI は、作業の前に次を読んでください。
 
 1. ハブの共通ルール：`C:\ai-hub\AGENTS.md`（GitHub：`Shohei-Yamashiro/ai-hub`）
 2. Godot 開発ルール：`C:\ai-hub\rules\godot.md`

@@ -1,6 +1,6 @@
 param([int[]]$Seeds = @(1, 2, 3, 4, 5, 6), [string[]]$Policies = @("casual", "kite"), [int]$Parallel = 10)
 $godot = "D:\Godot\lib\4.7.2\Godot_v4.7.2-stable_win64_console.exe"
-$project = "D:\Godot\projects\TestGame"
+$project = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $env:TEMP "passive_study"
 New-Item -ItemType Directory -Force $out | Out-Null
 Get-ChildItem $out | Remove-Item
