@@ -56,6 +56,7 @@
 |---|---|
 | `run.bat`・`run.ps1` | 手触り確認の起動（固定したブランチ、なければ main）。体験版はなし |
 | `play.cmd`・`play.ps1` | 手触り確認の固定の管理（`-Pin -Note`・`-List`・`-Unpin`） |
+| `store/render_key_art.gd` | ストアのカバー画像（BOOTH 1000×1000、itch.io カバー 630×500・バナー 960×300）をコードで描く。`--resolution` で2倍の大きさを渡し、`-- square`／`cover`／`banner` を選ぶ。出力は `dist/store-images/<版>/keyart/` |
 | `export/export_windows.ps1` | 書き出し〜zip。`build\` と `dist\releases\<版>\` に出し、SHA256 を表示 |
 | `docs/build-docs.ps1`・`pdf2png.ps1` | 案内 PDF の印刷（Edge）と確認用の画像化 |
 | `licenses/generate_notices.gd` | `THIRD-PARTY-NOTICES.txt` の生成 |
