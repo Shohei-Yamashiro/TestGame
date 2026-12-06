@@ -893,6 +893,19 @@ func test_hud_groups_status_left_and_score_right_of_timer() -> void:
 	var last_passive: Control = hud.get_node("Root/PassiveIcons").get_children().back()
 	var passives_right: float = hud.get_node("Root/PassiveIcons").position.x + last_passive.position.x + last_passive.icon_size
 	check(passives_right < time_label.position.x, "the passive icons must stay left of the timer")
+	# The digits need air above the rule under the strip (T-20261206-003).
+	var font := time_label.get_theme_font("font")
+	var font_size := time_label.get_theme_font_size("font_size")
+	# Digits sit on the baseline; Label centres the font's full line height in its box.
+	var digits_bottom := time_label.position.y + (time_label.size.y - font.get_height(font_size)) * 0.5 + font.get_ascent(font_size)
+	var rule: Control = hud.get_node("Root/Rule")
+	check(rule.position.y - digits_bottom >= 6.0, "the timer must leave room above the rule (%.1f px)" % (rule.position.y - digits_bottom))
+	# Smoke patches darken only behind the text: blurred edges, no outline.
+	var smokes := hud.get_node("Root").get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Smoke"))
+	check(smokes.size() == 4, "one smoke patch behind each group: status, timer, score, kills")
+	for smoke: Panel in smokes:
+		var style := smoke.get_theme_stylebox("panel") as StyleBoxFlat
+		check(style != null and style.shadow_size > 0 and style.get_border_width_min() == 0, "%s should be soft-edged with no outline" % smoke.name)
 	for name in ["ScoreLabel", "KillsLabel"]:
 		check(hud.get_node("Root/" + name).position.x > time_label.position.x + time_label.size.x, "%s should sit right of the timer" % name)
 	hud.free()
