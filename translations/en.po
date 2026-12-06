@@ -548,3 +548,19 @@ msgstr "Break range"
 
 msgid "線が移る距離"
 msgstr "Jump range"
+
+# Settings buttons (title and pause)
+msgid "Language：%s"
+msgstr "Language: %s"
+
+msgid "BGM：%s"
+msgstr "BGM: %s"
+
+msgid "効果音：%s"
+msgstr "Sound: %s"
+
+msgid "オン"
+msgstr "On"
+
+msgid "オフ"
+msgstr "Off"

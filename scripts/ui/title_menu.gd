@@ -9,7 +9,6 @@ signal licenses_requested
 const Palette := preload("res://scripts/palette.gd")
 const ScoreStore := preload("res://scripts/score_store.gd")
 const UiText := preload("res://scripts/ui/ui_text.gd")
-const Language := preload("res://scripts/language.gd")
 
 const MEDAL_COLORS: Array[Color] = [Color(1.0, 0.85, 0.35), Color(0.85, 0.9, 0.98), Color(1.0, 0.65, 0.4)]
 
@@ -24,16 +23,8 @@ func _ready() -> void:
 	$Root/LibraryButton.pressed.connect(library_requested.emit)
 	$Root/LicensesButton.pressed.connect(licenses_requested.emit)
 	$Root/Quit.pressed.connect(quit_requested.emit)
-	$Root/LanguageButton.pressed.connect(toggle_language)
 	$Root/Ranking/Back.pressed.connect(ranking_requested.emit.bind(false))
 	$Root/Ranking/Heading.text = "HIGH SCORE  TOP %d" % ScoreStore.MAX_RECORDS
-
-
-# Every node with translated text redraws itself; the choice is kept unless runs are not saving.
-func toggle_language() -> void:
-	var language := Language.other(Language.current())
-	Language.apply(language)
-	Language.save(language, Language.CONFIG_PATH if ScoreStore.persist else "")
 
 
 func is_ranking_open() -> bool:

@@ -32,13 +32,16 @@ NEON GEOMETRY
 
 ■ 言語
   日本語と英語に対応しています。初めて起動したときは Windows の言語に合わせます。
-  タイトル画面の左下の「English / 日本語」で切り替えると、次からもその言語で起動します。
+  タイトル画面の右下、またはポーズ画面の「Language」で切り替えると、次からもその言語で起動します。
+
+■ 音
+  タイトル画面の右下、またはポーズ画面の「BGM」「効果音」で、それぞれオン／オフを切り替えられます。
 
 ■ 終了
   タイトル画面の「終了」を押すか、ウィンドウを閉じます。
 
 ■ データ
-  ハイスコアと言語の設定は %APPDATA%\NEON GEOMETRY に保存されます。
+  ハイスコアと設定（言語・音）は %APPDATA%\NEON GEOMETRY に保存されます。
   （エクスプローラーのアドレス欄に貼り付けると開けます）
   作者がこれらの情報を受け取ることはありません。
 
@@ -93,13 +96,17 @@ by code; no generative AI was used for them.
 
 - Language
   Japanese and English. The first launch follows your Windows language.
-  Switch with "English / 日本語" at the bottom left of the title screen; the choice is kept.
+  Switch with "Language" at the bottom right of the title screen or on the pause screen;
+  the choice is kept.
+
+- Sound
+  "BGM" and "Sound" on the title and pause screens turn music and sound effects on or off.
 
 - Quitting
   Press "Quit" on the title screen, or close the window.
 
 - Data
-  High scores and the language setting are saved in %APPDATA%\NEON GEOMETRY
+  High scores and settings (language, sound) are saved in %APPDATA%\NEON GEOMETRY
   (paste it into the File Explorer address bar to open it).
   Nothing is sent to the author.
 

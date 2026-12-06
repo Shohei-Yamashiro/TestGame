@@ -2,15 +2,16 @@ extends SceneTree
 
 # Checks the English translation (translations/en.po): every Japanese text in the scripts and scenes has an
 # English entry and every entry is used, entries keep their placeholders, Japanese stays the source language,
-# the OS language picks the first language, and the title button switches and keeps the choice.
+# the OS language picks the first language, and the title and pause switches (language, BGM, sound) work.
 # How English fits on the level-up cards and in the library is checked in unit_tests.gd.
 # Usage: godot --headless --path <project> -s res://tests/localization_tests.gd
 const Language := preload("res://scripts/language.gd")
 const ScoreStore := preload("res://scripts/score_store.gd")
+const SoundSettings := preload("res://scripts/sound_settings.gd")
 const PO_PATH := "res://translations/en.po"
 const SOURCE_DIRS: Array[String] = ["res://scripts", "res://scenes"]
-# Shown as is in every language: the language button names both languages in their own words.
-const UNTRANSLATED: Array[String] = ["English / 日本語"]
+# Shown as is in every language: the language button names each language in its own words.
+const UNTRANSLATED: Array[String] = ["日本語"]
 const TEST_CONFIG_PATH := "user://test_settings.cfg"
 
 var _failures: Array[String] = []
@@ -29,6 +30,7 @@ func _process(_delta: float) -> bool:
 	_test_language_choice()
 	_test_switching()
 	_test_title_button()
+	_test_sound_settings_are_saved()
 	for failure in _failures:
 		printerr("L10N FAIL: " + failure)
 	print("L10N %s checks=%d failed=%d" % ["OK" if _failures.is_empty() else "FAIL", _checks, _failures.size()])
@@ -144,16 +146,52 @@ func _test_switching() -> void:
 
 func _test_title_button() -> void:
 	ScoreStore.persist = false
+	SoundSettings.setup("")
 	var title = (load("res://scenes/ui/title_menu.tscn") as PackedScene).instantiate()
 	root.add_child(title)
-	var button: Button = title.get_node("Root/LanguageButton")
+	var pause = (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate()
+	root.add_child(pause)
+	var buttons = title.get_node("Root/Settings")
+	var pause_buttons = pause.get_node("Root/Settings")
 	var start: Button = title.get_node("Root/Start")
-	_check(button.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED, "the language button is not translated")
 	Language.apply(Language.JAPANESE)
-	button.pressed.emit()
+	_check(buttons.language_button.text == "Language：日本語", "the language button names the current language (%s)" % buttons.language_button.text)
+	_check(buttons.bgm_button.text == "BGM：オン" and buttons.sfx_button.text == "効果音：オン", "sound starts on")
+	buttons.language_button.pressed.emit()
 	_check(Language.current() == Language.ENGLISH, "the button switches Japanese to English")
 	_check(start.atr(start.text) == "Start", "the title buttons follow the switch")
-	button.pressed.emit()
-	_check(Language.current() == Language.JAPANESE, "the button switches back to Japanese")
+	_check(buttons.language_button.text == "Language: English", "the language button follows the switch")
+	_check(pause_buttons.bgm_button.text == "BGM: On", "the pause copy follows the switch")
+	buttons.bgm_button.pressed.emit()
+	_check(not SoundSettings.is_on(SoundSettings.BGM_BUS) and SoundSettings.is_on(SoundSettings.SFX_BUS), "BGM turns off on its own")
+	_check(buttons.bgm_button.text == "BGM: Off" and pause_buttons.bgm_button.text == "BGM: Off", "both copies show BGM off")
+	pause_buttons.sfx_button.pressed.emit()
+	_check(not SoundSettings.is_on(SoundSettings.SFX_BUS), "the pause screen turns sound effects off")
+	_check(buttons.sfx_button.text == "Sound: Off", "the title copy shows sound effects off")
+	buttons.bgm_button.pressed.emit()
+	pause_buttons.sfx_button.pressed.emit()
+	_check(SoundSettings.is_on(SoundSettings.BGM_BUS) and SoundSettings.is_on(SoundSettings.SFX_BUS), "both turn back on")
+	pause_buttons.language_button.pressed.emit()
+	_check(Language.current() == Language.JAPANESE, "the pause screen switches back to Japanese")
 	_check(start.atr(start.text) == "スタート", "the title buttons follow the switch back")
 	title.free()
+	pause.free()
+
+
+func _test_sound_settings_are_saved() -> void:
+	var path := ProjectSettings.globalize_path(TEST_CONFIG_PATH)
+	DirAccess.remove_absolute(path)
+	SoundSettings.setup(TEST_CONFIG_PATH)
+	_check(SoundSettings.is_on(SoundSettings.BGM_BUS) and SoundSettings.is_on(SoundSettings.SFX_BUS), "sound is on by default")
+	SoundSettings.toggle(SoundSettings.SFX_BUS, TEST_CONFIG_PATH)
+	Language.save(Language.ENGLISH, TEST_CONFIG_PATH)
+	SoundSettings.setup(TEST_CONFIG_PATH)
+	_check(SoundSettings.is_on(SoundSettings.BGM_BUS) and not SoundSettings.is_on(SoundSettings.SFX_BUS),
+		"a saved sound-effects switch is restored, next to the language")
+	SoundSettings.toggle(SoundSettings.SFX_BUS, TEST_CONFIG_PATH)
+	DirAccess.remove_absolute(path)
+	var audio = load("res://scripts/audio.gd").new()
+	root.add_child(audio)
+	_check(audio.get_node("Music").bus == SoundSettings.BGM_BUS and audio.get_node("Sfx").bus == SoundSettings.SFX_BUS,
+		"music and sound effects play through their own buses")
+	audio.free()
