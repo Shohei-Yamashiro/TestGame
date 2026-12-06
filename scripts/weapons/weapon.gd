@@ -73,3 +73,30 @@ func enemies_in_circle(at: Vector2, radius: float) -> Array:
 		if at.distance_squared_to(node.global_position) <= reach * reach:
 			result.append(node)
 	return result
+
+
+# Where enemies crowd the most: the enemy within `reach` of the player that has the most others within
+# `radius` of it. Spots closer than `spacing` to one in `avoid` are skipped. Returns null when nothing fits.
+func densest_spot(reach: float, radius: float, avoid: Array = [], spacing := 0.0) -> Variant:
+	var origin := player.global_position
+	var best: Variant = null
+	var best_count := 0
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var at: Vector2 = node.global_position
+		if origin.distance_squared_to(at) > reach * reach:
+			continue
+		var taken := false
+		for other: Vector2 in avoid:
+			if other.distance_squared_to(at) < spacing * spacing:
+				taken = true
+				break
+		if taken:
+			continue
+		var count := 0
+		for near in game.query_enemies(at, radius):
+			if is_instance_valid(near) and near.alive and at.distance_squared_to(near.global_position) <= radius * radius:
+				count += 1
+		if count > best_count:
+			best_count = count
+			best = at
+	return best

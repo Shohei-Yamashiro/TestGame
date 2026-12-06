@@ -223,14 +223,14 @@ msgstr "Gain more XP"
 msgid "経験値倍率"
 msgstr "XP ×"
 
-msgid "衝撃"
-msgstr "Impact"
+msgid "破片"
+msgstr "Shrapnel"
 
-msgid "ノックバックが強くなる"
-msgstr "Stronger knockback"
+msgid "倒した敵が割れ、破片が近くの敵に当たる"
+msgstr "Defeated enemies shatter, and the shards hit others nearby"
 
-msgid "ノックバック倍率"
-msgstr "Knockback ×"
+msgid "破片の威力（最大HP比）"
+msgstr "Shard damage (of max HP)"
 
 # Weapons
 msgid "ダメージが増加"
@@ -499,6 +499,124 @@ msgstr "Chain Drain"
 
 msgid "つないだ敵を倒すと、近くの敵へ線が自動で移る"
 msgstr "When a linked enemy falls, the link jumps to a nearby enemy"
+
+# Weapons added in v1.1.0
+msgid "重力井戸"
+msgstr "Gravity Well"
+
+msgid "敵が集まっている所に井戸を開き、周りの敵を引き寄せて削り続ける"
+msgstr "Opens a well where enemies gather, pulling them in and grinding them down"
+
+msgid "崩壊"
+msgstr "Collapse"
+
+msgid "消えるときに爆発し、集めた敵をまとめて攻撃する"
+msgstr "Explodes as it closes, hitting everything it gathered"
+
+msgid "特異点"
+msgstr "Singularity"
+
+msgid "井戸が大きくなり、敵の弾も吸い込んで消す"
+msgstr "The well grows and swallows enemy shots"
+
+msgid "プリズム"
+msgstr "Prism"
+
+msgid "一番HPの多い敵に光を集めて焼く。当て続けるほど威力が上がる"
+msgstr "Focuses light on the enemy with the most HP. Damage ramps up the longer it holds"
+
+msgid "威力の上がり幅が増加"
+msgstr "Higher damage ramp"
+
+msgid "最大倍率"
+msgstr "Max ramp"
+
+msgid "分光"
+msgstr "Split Beam"
+
+msgid "HPの多い2体を同時に焼く"
+msgstr "Burns the two toughest enemies at once"
+
+msgid "スペクトル"
+msgstr "Spectrum"
+
+msgid "焼き切った敵から光が弾け、周りの敵に飛び散る"
+msgstr "Enemies it finishes burst into light that scatters onto others nearby"
+
+msgid "照射（/秒）"
+msgstr "Ticks (/s)"
+
+msgid "拡散半径"
+msgstr "Scatter radius"
+
+msgid "シャトルキャノン"
+msgstr "Shuttle Cannon"
+
+msgid "近い敵へ光弾を撃ち出す。弾は敵を貫き、折り返して自機へ戻ってくる"
+msgstr "Fires a shuttle of light at a nearby enemy. It pierces enemies, then turns and flies back to you"
+
+msgid "飛距離が伸びる"
+msgstr "Longer range"
+
+msgid "二連装"
+msgstr "Twin Barrels"
+
+msgid "反対側にも同時にもう1発撃つ"
+msgstr "Fires a second shuttle the opposite way"
+
+msgid "即時再装填"
+msgstr "Instant Reload"
+
+msgid "戻った弾を受け取った瞬間に撃ち返す。弾も大きくなる"
+msgstr "Fires again the instant the shuttle docks, with a larger shuttle"
+
+msgid "弾の大きさ"
+msgstr "Shot size"
+
+msgid "サテライトレイ"
+msgstr "Orbital Strike"
+
+msgid "敵が一番集まっている所に印を付け、少し遅れて空から光を落とす"
+msgstr "Marks the densest group of enemies, then drops a pillar of light on it a moment later"
+
+msgid "二点照射"
+msgstr "Double Strike"
+
+msgid "2番目に集まっている所にも同時に落とす"
+msgstr "Also strikes the second densest group"
+
+msgid "制圧射撃"
+msgstr "Barrage"
+
+msgid "3か所に落とし、当たった敵を短時間しびれさせる"
+msgstr "Strikes three spots and briefly stuns what it hits"
+
+msgid "チャージバースト"
+msgstr "Charge Burst"
+
+msgid "動いている間にエネルギーを溜め、立ち止まった瞬間に敵の多い方向へ一気に放つ"
+msgstr "Charges while you move. Stop to unleash it toward the thickest crowd"
+
+msgid "チャージが速くなる"
+msgstr "Faster charge"
+
+msgid "チャージ速度（/秒）"
+msgstr "Charge rate (/s)"
+
+msgid "拡散"
+msgstr "Wide Burst"
+
+msgid "放つ光の扇が広がる"
+msgstr "The blast fans out wider"
+
+msgid "二段チャージ"
+msgstr "Overcharge"
+
+msgid "満タンを超えてもう1段溜められ、放つと自機の周りの敵も弾き飛ばす"
+msgstr "Charges one stage past full, and firing also blasts enemies around you"
+
+msgid "周囲の衝撃"
+msgstr "Ring blast"
 
 # Library: fixed numbers per weapon
 msgid "ノックバック"

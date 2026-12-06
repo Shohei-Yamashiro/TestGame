@@ -19,6 +19,15 @@ const MINE := Color(0.9, 0.55, 1.0)
 # Plasma flame left by the mine's burn: cool, so it still reads as the player's.
 const BURN := Color(0.5, 0.4, 1.0)
 const DRAIN := Color(0.62, 0.45, 1.0)
+const GRAVITY := Color(0.42, 0.5, 1.0)
+const PRISM := Color(0.8, 0.95, 1.0)
+# The prism's spectrum stays inside the cool half of the rainbow.
+const SPECTRUM: Array[Color] = [Color(0.4, 1.0, 0.8), Color(0.4, 0.75, 1.0), Color(0.7, 0.55, 1.0)]
+const SHUTTLE := Color(0.4, 0.7, 1.0)
+const STRIKE := Color(0.6, 0.95, 1.0)
+const BURST := Color(0.5, 0.78, 1.0)
+# Shards of a defeated enemy turn to the player's side, so they fly as cool diamonds.
+const SHARD := Color(0.55, 0.9, 1.0)
 const GEM_TIERS: Array[Color] = [
 	Color(0.45, 1.0, 0.8),
 	Color(0.4, 0.85, 1.0),

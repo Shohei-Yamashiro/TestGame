@@ -1,10 +1,11 @@
 extends SceneTree
 
 # Measures what one passive is worth with everything else held fixed.
-# Usage: godot --headless --fixed-fps 60 --path <project> -s res://tests/passive_study.gd -- <passive|none> <policy> <seed>
+# Usage: godot --headless --fixed-fps 60 --path <project> -s res://tests/passive_study.gd -- <passive|none> <policy> <seed> [weapons]
 #   Weapons follow a fixed plan; every third level-up goes to the passive under test ("none" wastes it).
+#   The optional fourth argument replaces the plan (comma-separated ids), e.g. "blaster,gravity" to weigh one weapon.
 
-const WEAPON_PLAN := ["blaster", "homing", "chain", "nova"]
+var WEAPON_PLAN := ["blaster", "homing", "chain", "nova"]
 const MAX_SECONDS := 185.0
 
 var game
@@ -26,6 +27,8 @@ func _initialize() -> void:
 	passive = args[0]
 	policy = args[1]
 	seed(int(args[2]))
+	if args.size() > 3:
+		WEAPON_PLAN = Array(args[3].split(","))
 	load("res://scripts/score_store.gd").persist = false
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(game)
@@ -50,8 +53,8 @@ func _process(_delta: float) -> bool:
 		_steer()
 	if game.phase == game.Phase.GAME_OVER or game.elapsed >= MAX_SECONDS:
 		var outcome := "CLEARED" if game.cleared else ("DIED" if game.phase == game.Phase.GAME_OVER else "RUNNING")
-		print("STUDY passive=%s policy=%s outcome=%s t=%.1f score=%d kills=%d level=%d taken=%d healed=%d hp=%d" % [
-			passive, policy, outcome, game.elapsed, game.score, game.kills, game.level, damage_taken, healed, game.player.hp])
+		print("STUDY weapons=%s passive=%s policy=%s outcome=%s t=%.1f score=%d kills=%d level=%d taken=%d healed=%d hp=%d" % [
+			",".join(WEAPON_PLAN), passive, policy, outcome, game.elapsed, game.score, game.kills, game.level, damage_taken, healed, game.player.hp])
 		return true
 	return false
 

@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Windowed capture of the library: opened from the title (a few weapons with long tables), then from the pause screen on a passive.
-const WEAPONS := ["wings", "orbit", "mine", "drain", "chain", "homing"]
+const WEAPONS := ["wings", "orbit", "mine", "gravity", "prism", "shuttle", "strike", "burst"]
 var game
 var frame := 0
 var shots := "user://ui_shots"
@@ -39,16 +39,16 @@ func _process(_delta: float) -> bool:
 		if frame == at + 4:
 			_check_fit(WEAPONS[i])
 			_shot("8_library_%s.png" % WEAPONS[i])
-	if frame == 60:
+	if frame == 80:
 		game.library_layer.close()
 		game._start_game()
-	if frame == 90:
+	if frame == 130:
 		game._pause()
-	if frame == 100:
+	if frame == 120:
 		_shot("9_pause.png")
 		game._open_library()
-		game.library_layer.show_item("regen", false)
-	if frame == 110:
+		game.library_layer.show_item("shard", false)
+	if frame == 130:
 		_shot("10_library_passive.png")
 		return true
 	return false
