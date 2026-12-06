@@ -88,17 +88,17 @@ func show_item(id: String, is_weapon: bool) -> void:
 		tile.set_pressed_no_signal(tile.get_meta("item") == id)
 	var data: Dictionary = Balance.WEAPONS[id] if is_weapon else Balance.PASSIVES[id]
 	_icon.configure(id, is_weapon, Balance.SPECIAL_STAGE if is_weapon else Balance.MAX_STAGE)
-	_name.text = data["name"]
-	_kind.text = "武器" if is_weapon else "パッシブ"
+	_name.text = tr(data["name"])
+	_kind.text = tr("武器") if is_weapon else tr("パッシブ")
 	var effects: Array[String] = []
 	for entry: Array in data["stats"]:
-		effects.append(entry[1])
-	_desc.text = data["desc"] if is_weapon else "・".join(effects)
+		effects.append(tr(entry[1]))
+	_desc.text = tr(data["desc"]) if is_weapon else tr("・").join(effects)
 	_fill_table(id, data, is_weapon)
 	_milestone.get_parent().visible = is_weapon
 	if is_weapon:
-		_milestone.text = "Lv%d 強化：%s\n%s" % [Balance.MILESTONE_STAGE, data["milestone"], data["milestone_desc"]]
-		_special.text = "Lv%d スペシャル：%s\n%s" % [Balance.SPECIAL_STAGE, data["special"], data["special_desc"]]
+		_milestone.text = tr("Lv%d 強化：%s\n%s") % [Balance.MILESTONE_STAGE, tr(data["milestone"]), tr(data["milestone_desc"])]
+		_special.text = tr("Lv%d スペシャル：%s\n%s") % [Balance.SPECIAL_STAGE, tr(data["special"]), tr(data["special_desc"])]
 
 
 # Weapons get Lv1-5 plus the special (Lv6), then the fixed numbers a passive scales; passives get Lv1-5.
@@ -124,10 +124,10 @@ func _fill_table(id: String, data: Dictionary, is_weapon: bool) -> void:
 			texts.append(format_value(key, true, value) if is_weapon else passive_text(key, value, float(values[0])))
 		if is_weapon:
 			texts.append(format_value(key, true, lv6_value(id, key, float(values[Balance.MAX_STAGE - 1]))))
-		_add_row(entry[2], Balance.STAT_PASSIVES.get(key, "") if is_weapon else "", texts)
+		_add_row(tr(entry[2]), Balance.STAT_PASSIVES.get(key, "") if is_weapon else "", texts)
 	if is_weapon:
 		for entry: Array in Balance.WEAPON_EXTRAS[id]:
-			_add_row(entry[1], entry[0], extra_texts(entry))
+			_add_row(tr(entry[1]), entry[0], extra_texts(entry))
 	_table.queue_redraw()
 
 
@@ -174,7 +174,7 @@ func _badge(passive_id: String) -> Control:
 	badge.flat = true
 	badge.focus_mode = Control.FOCUS_NONE
 	badge.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	badge.tooltip_text = "%s：%s" % [data["name"], data["stats"][0][1]]
+	badge.tooltip_text = tr("%s：%s") % [tr(data["name"]), tr(data["stats"][0][1])]
 	badge.custom_minimum_size = Vector2(BADGE_SIZE, BADGE_SIZE)
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var icon := ItemIconScript.new()
@@ -234,7 +234,7 @@ static func _format_extra(passive_id: String, format: String, value: Variant) ->
 		"knock":
 			for grade: Array in Balance.KNOCK_GRADES:
 				if float(value) < float(grade[0]):
-					return grade[1]
+					return str(TranslationServer.translate(grade[1]))
 		"rate":
 			return "%.2f" % (1.0 / float(value))
 	return "%d" % roundi(float(value))
@@ -258,9 +258,9 @@ static func format_value(key: String, _is_weapon: bool, value: float) -> String:
 		"interval":
 			return "%.2f" % (1.0 / value)
 		"life":
-			return "%.1f秒" % value
+			return str(TranslationServer.translate("%.1f秒")) % value
 		"drain":
 			return "%d%%" % roundi(value * 100.0)
 		"max":
-			return "%d個" % roundi(value)
+			return str(TranslationServer.translate("%d個")) % roundi(value)
 	return "%d" % roundi(value)

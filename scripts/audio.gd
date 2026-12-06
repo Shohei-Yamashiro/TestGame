@@ -4,6 +4,7 @@ extends Node
 # Gameplay code calls the static sfx(), which plays through the Audio node in the tree and is
 # a no-op when there is none, so tests that build nodes on their own stay silent.
 
+const SoundSettings := preload("res://scripts/sound_settings.gd")
 const SFX_DIR := "res://assets/audio/sfx/"
 const BGM_DIR := "res://assets/audio/bgm/"
 const MUSIC := ["title", "game"]
@@ -101,6 +102,7 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.randomize()
+	SoundSettings.setup()
 	for sound: String in SOUNDS:
 		_streams[sound] = load(SFX_DIR + sound + ".wav")
 	var poly := AudioStreamPolyphonic.new()
@@ -108,6 +110,7 @@ func _ready() -> void:
 	_sfx = AudioStreamPlayer.new()
 	_sfx.name = "Sfx"
 	_sfx.stream = poly
+	_sfx.bus = SoundSettings.SFX_BUS
 	add_child(_sfx)
 	# The dummy driver (headless runs) never mixes, so voices would pile up and leak at exit.
 	_silent = AudioServer.get_driver_name() == "Dummy"
@@ -116,6 +119,7 @@ func _ready() -> void:
 		_playback = _sfx.get_stream_playback() as AudioStreamPlaybackPolyphonic
 	_music = AudioStreamPlayer.new()
 	_music.name = "Music"
+	_music.bus = SoundSettings.BGM_BUS
 	_music.volume_db = SILENT_DB
 	add_child(_music)
 
@@ -146,6 +150,7 @@ func hold_loop(sound: String, level: float) -> void:
 	if entry.is_empty():
 		var player := AudioStreamPlayer.new()
 		player.name = "Loop_" + sound
+		player.bus = SoundSettings.SFX_BUS
 		player.stream = load(SFX_DIR + sound + ".wav")
 		player.volume_db = SILENT_DB
 		add_child(player)

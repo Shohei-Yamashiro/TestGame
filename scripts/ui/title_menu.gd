@@ -43,7 +43,7 @@ func show_ranking(open: bool, records: Array) -> void:
 	for child in _rows.get_children():
 		child.queue_free()
 	if records.is_empty():
-		var empty := _cell("まだ記録がありません", Vector2(290, 300), Vector2(700, 32), 22, Color(0.6, 0.7, 0.8))
+		var empty := _cell(tr("まだ記録がありません"), Vector2(290, 300), Vector2(700, 32), 22, Color(0.6, 0.7, 0.8))
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		return
 	for i in records.size():

@@ -1,5 +1,6 @@
 extends Node2D
 
+const Language := preload("res://scripts/language.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const GemScript := preload("res://scripts/gem.gd")
 const HealScript := preload("res://scripts/heal_pickup.gd")
@@ -96,6 +97,7 @@ func _ready() -> void:
 	process_physics_priority = 10
 	add_to_group("game")
 	scores.load_saved()
+	Language.apply(Language.load_saved())
 	audio = AudioScript.new()
 	audio.name = "Audio"
 	add_child(audio)
@@ -403,15 +405,15 @@ func _finish(survived: bool) -> void:
 		fx.ring(player.global_position, Palette.hdr(Palette.PLAYER, 1.8), 600.0, 0.8)
 		camera.add_trauma(0.5)
 	var rank := scores.record(score, cleared, elapsed)
-	var lines: Array[String] = ["撃破 %d体  %d" % [kills, kill_score]]
+	var lines: Array[String] = [tr("撃破 %d体  %d") % [kills, kill_score]]
 	if overflow_score > 0:
-		lines.append("強化ボーナス  %d" % overflow_score)
+		lines.append(tr("強化ボーナス  %d") % overflow_score)
 	if heal_score > 0:
-		lines.append("回復ボーナス  %d" % heal_score)
+		lines.append(tr("回復ボーナス  %d") % heal_score)
 	if survived:
-		lines.append("クリア  %d    残りHP  %d" % [clear_bonus, hp_bonus])
+		lines.append(tr("クリア  %d    残りHP  %d") % [clear_bonus, hp_bonus])
 	else:
-		lines.append("生存 %s / %s" % [UiText.format_time(elapsed), UiText.format_time(Balance.TIME_LIMIT)])
+		lines.append(tr("生存 %s / %s") % [UiText.format_time(elapsed), UiText.format_time(Balance.TIME_LIMIT)])
 	game_over_layer.show_result(survived, score, rank, scores.best, lines)
 	await get_tree().create_timer(GAME_OVER_DELAY).timeout
 	game_over_layer.visible = true

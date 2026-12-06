@@ -15,7 +15,7 @@ Grok Build（旧 Cursor）固有のルールは `.cursor/rules/` にあります
 - 構成を変えたら（ファイルの追加・削除・役割の変更、画面や武器・敵の追加）、同じ PR で `docs/CODEMAP.md` も更新する
 
 ## このリポジトリでの要点
-- Godot 4.7.2、GDScript のみ。体験版はなし（無料配布）。画面の文言は日本語のみ（翻訳キーは未導入）
+- Godot 4.7.2、GDScript のみ。体験版はなし（無料配布）。画面の文言は日本語（原文）と英語（`translations/en.po`）。文言を足したら英語も足す（`tests/localization_tests.gd` が抜けを見つける）
 - コメントと識別子は英語。ユーザーへの返答は日本語
 - テスト：`tests/run_tests.ps1` が正（CI も同じ）。ハブの形の入口 `bash tests/run_tests.sh <Godot>` もこれを呼ぶ（PowerShell 7 が要る）。ヘッドレスは `--fixed-fps 60`
 - 書き出し〜zip：`tools/export/export_windows.ps1`。`build\` に加えて `dist\releases\<版>\` に zip と案内 PDF を置き、SHA256 を表示する。版は `project.godot` の `config/version`

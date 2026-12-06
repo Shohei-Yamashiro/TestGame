@@ -30,19 +30,19 @@ func show_choices(choices: Array[String], level_of: Callable) -> void:
 		var stage: int = level_of.call(id)
 		icon.configure(parts[1], is_weapon, stage + 1, true)
 		if is_weapon and stage == Balance.MAX_STAGE:
-			heading.text = "★ %s  スペシャル：%s" % [data["name"], data["special"]]
-			detail.text = data["special_desc"]
+			heading.text = tr("★ %s  スペシャル：%s") % [tr(data["name"]), tr(data["special"])]
+			detail.text = tr(data["special_desc"])
 			heading.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 		elif is_weapon and stage + 1 == Balance.MILESTONE_STAGE:
-			heading.text = "◆ %s  強化：%s" % [data["name"], data["milestone"]]
-			detail.text = data["milestone_desc"]
+			heading.text = tr("◆ %s  強化：%s") % [tr(data["name"]), tr(data["milestone"])]
+			detail.text = tr(data["milestone_desc"])
 			heading.add_theme_color_override("font_color", Color(0.55, 0.9, 1.0))
 		elif stage == 0:
-			heading.text = "%s   NEW" % data["name"]
-			detail.text = data["desc"] if is_weapon else stats_detail(data, 0, 1)
+			heading.text = "%s   NEW" % tr(data["name"])
+			detail.text = tr(data["desc"]) if is_weapon else stats_detail(data, 0, 1)
 			heading.add_theme_color_override("font_color", Palette.GEM)
 		else:
-			heading.text = data["name"]
+			heading.text = tr(data["name"])
 			# Weapon stat arrays start at Lv1, passive arrays at stage 0.
 			var offset := 1 if is_weapon else 0
 			detail.text = stats_detail(data, stage - offset, stage + 1 - offset)
@@ -56,5 +56,5 @@ static func stats_detail(data: Dictionary, before_index: int, after_index: int) 
 	for entry: Array in data["stats"]:
 		var values: Array = data[entry[0]]
 		if values[before_index] != values[after_index]:
-			parts.append(entry[1])
-	return "・".join(parts)
+			parts.append(str(TranslationServer.translate(entry[1])))
+	return str(TranslationServer.translate("・")).join(parts)
