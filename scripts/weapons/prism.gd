@@ -17,7 +17,7 @@ const STRAND_STEPS := 14
 var _time := 0.0
 var _crystal := Vector2.ZERO
 var _crystal_set := false
-# One per beam: {"target", "held", "tick", "end"}
+# One per beam: {"target", "held", "tick", "end", "tip": drawn end, sweeping after "end", "lit"}
 var beams: Array[Dictionary] = []
 # {"pos", "age", "radius"}
 var _bursts: Array[Dictionary] = []
@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 		_crystal_set = true
 	_crystal = _crystal.lerp(rest, 1.0 - exp(-CRYSTAL_FOLLOW * delta))
 	while beams.size() < beam_count():
-		beams.append({"target": null, "held": 0.0, "tick": 0.0, "end": Vector2.ZERO})
+		beams.append({"target": null, "held": 0.0, "tick": 0.0, "end": Vector2.ZERO, "tip": Vector2.ZERO, "lit": false})
 	var origin := player.global_position
 	for beam in beams:
 		if not _alive(beam["target"]) or origin.distance_to(beam["target"].global_position) > Balance.PRISM_RANGE * 1.1:
@@ -60,7 +60,13 @@ func _physics_process(delta: float) -> void:
 			beam["tick"] = 0.0
 		var target = beam["target"]
 		if target == null:
+			beam["lit"] = false
 			continue
+		# A beam that was dark starts from the crystal; one that changes target sweeps across from the old one.
+		if not beam["lit"]:
+			beam["tip"] = _crystal
+			beam["lit"] = true
+		beam["tip"] = (beam["tip"] as Vector2).move_toward(target.global_position, BEAM_SWEEP * delta)
 		beam["held"] = float(beam["held"]) + delta
 		beam["end"] = target.global_position
 		beam["tick"] = float(beam["tick"]) - delta
@@ -134,7 +140,7 @@ func _draw() -> void:
 		if not _alive(beam["target"]):
 			continue
 		lit = true
-		var to: Vector2 = beam["end"]
+		var to: Vector2 = beam["tip"]
 		var heat := clampf(float(beam["held"]) / Balance.PRISM_RAMP_TIME, 0.0, 1.0)
 		# Light split by the crystal: a braid of thin coloured strands whose colours keep drifting along the
 		# spectrum. The braid opens wider and burns brighter the longer the beam holds its target.

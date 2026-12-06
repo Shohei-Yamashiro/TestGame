@@ -5,6 +5,9 @@ const Balance := preload("res://scripts/balance.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const Audio := preload("res://scripts/audio.gd")
 const SoftDraw := preload("res://scripts/soft_draw.gd")
+# How fast the drawn end of a held beam sweeps across to a new target (pixels per second). Picture only:
+# the hits follow the target at once.
+const BEAM_SWEEP := 2400.0
 
 var id := ""
 var level := 1

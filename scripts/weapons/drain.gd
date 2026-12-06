@@ -7,7 +7,7 @@ const FLOW_SPEED := 1.6
 
 var _cd := 0.6
 var _time := 0.0
-# Each link: {"target": enemy, "age", "tick_cd", "end": last known target position}.
+# Each link: {"target": enemy, "age", "tick_cd", "end": last known target position, "tip": drawn end, sweeping after "end"}.
 var links: Array[Dictionary] = []
 
 
@@ -27,10 +27,12 @@ func _physics_process(delta: float) -> void:
 			_cd = cooldown_of(stat("interval"))
 			Audio.sfx("drain")
 			for target in targets:
-				links.append({"target": target, "age": 0.0, "tick_cd": 0.0, "end": target.global_position})
+				links.append({"target": target, "age": 0.0, "tick_cd": 0.0, "end": target.global_position, "tip": player.global_position})
 	for i in range(links.size() - 1, -1, -1):
 		if not _update_link(links[i], delta):
 			links.remove_at(i)
+	for link in links:
+		link["tip"] = (link["tip"] as Vector2).move_toward(link["end"], BEAM_SWEEP * delta)
 	queue_redraw()
 
 
@@ -106,7 +108,7 @@ func _diamond(at: Vector2, size: float, turn: float) -> PackedVector2Array:
 func _draw() -> void:
 	var from := player.global_position
 	for link in links:
-		var to: Vector2 = link["end"]
+		var to: Vector2 = link["tip"]
 		var fade := clampf((Balance.DRAIN_TIME - float(link["age"])) / 0.2, 0.0, 1.0)
 		var along := to - from
 		var turn := along.angle()
