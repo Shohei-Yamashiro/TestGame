@@ -22,7 +22,7 @@ func _initialize() -> void:
 			for j in 3:
 				var icon := ItemIconScript.new()
 				icon.icon_size = 64.0
-				icon.position = Vector2(60 + i * 115, 80 + row * 300 + j * 90)
+				icon.position = Vector2(40 + i * 82, 80 + row * 300 + j * 90)
 				root.add_child(icon)
 				var lv: int = [1, 3, Balance.SPECIAL_STAGE if is_weapon else Balance.MAX_STAGE][j]
 				icon.configure(ids[i], is_weapon, lv)

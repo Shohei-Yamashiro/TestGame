@@ -28,7 +28,12 @@ const COLORS := {
 	"area": Color(1.0, 0.5, 0.2),
 	"armor": Color(0.75, 0.85, 1.0),
 	"growth": Color(0.3, 0.65, 1.0),
-	"knock": Color(0.6, 0.45, 1.0),
+	"shard": Color(0.6, 0.45, 1.0),
+	"gravity": Color(0.38, 0.42, 1.0),
+	"prism": Color(0.85, 0.97, 1.0),
+	"shuttle": Color(0.6, 0.95, 0.3),
+	"strike": Color(1.0, 0.5, 0.72),
+	"burst": Color(0.5, 0.78, 1.0),
 }
 const PLATE := Color(0.03, 0.05, 0.09)
 const GEM_COLOR := Color(0.45, 1.0, 0.8)
@@ -310,19 +315,72 @@ func _draw_symbol(c: Vector2, r: float, color: Color, w: float) -> void:
 				draw_colored_polygon(shape, PLATE)
 				draw_colored_polygon(shape, Color(GEM_COLOR, 0.18 * tier[4]))
 				_glow_line(Palette.closed(shape), GEM_COLOR, w, tier[4])
-		"knock":
-			# An enemy rebounding hard: the ship's shock rings slam it, and it flies back off them.
-			var ship := c + Vector2(-r * 0.7, r * 0.0)
-			_glow_shape(_diamond(ship, r * 0.26, r * 0.26, 0.0), color, w)
-			for i in 2:
-				var rr := r * (0.5 + 0.32 * float(i))
-				_glow_line(_arc_points(ship, rr, -0.8, 0.8, 10), color, w * (1.1 - 0.3 * float(i)), 1.0 - 0.35 * float(i))
-			var path := _arc_points(c + Vector2(r * 0.25, r * 0.9), r * 0.85, -PI * 0.75, -PI * 0.3, 8)
-			for k in path.size() - 1:
-				if k % 2 == 0:
-					draw_line(path[k], path[k + 1], faint, w, true)
-			var enemy := c + Vector2(r * 0.72, -r * 0.42)
-			_glow_shape(_poly(enemy, 3, r * 0.38, -0.5), color, w)
+		"gravity":
+			# The well as drawn in play: rings closing on a bright core, with spiral arms turning inward.
+			_glow_line(_arc_points(c, r * 1.0, 0.0, TAU, 40), color, w * 0.8, 0.5)
+			_glow_line(_arc_points(c, r * 0.6, 0.0, TAU, 32), color, w)
+			for k in 4:
+				var arm := PackedVector2Array()
+				for j in 7:
+					var u := float(j) / 6.0
+					arm.append(c + Vector2.from_angle(PI * 0.5 * float(k) + u * 1.5) * r * (1.25 - u * 0.95))
+				_glow_line(arm, color, w * 0.7, 0.8)
+			_glow_shape(_diamond(c, r * 0.2, r * 0.2, 0.0), color, w)
+		"prism":
+			# The crystal, and its beam narrowing onto a focus point.
+			var crystal := c + Vector2(-r * 0.55, r * 0.35)
+			var shell := PackedVector2Array()
+			for p: Vector2 in [Vector2(0, -1.5), Vector2(0.8, -0.6), Vector2(0.8, 0.6), Vector2(0, 1.5), Vector2(-0.8, 0.6), Vector2(-0.8, -0.6)]:
+				shell.append(crystal + p * r * 0.38)
+			_glow_shape(shell, color, w)
+			var focus := c + Vector2(r * 0.75, -r * 0.7)
+			for off in [-0.2, 0.2]:
+				draw_line(crystal + Vector2(0, off * r), focus, faint, w * 0.8, true)
+			_glow_seg(crystal, focus, color, w * 0.9)
+			_glow_shape(_diamond(focus, r * 0.22, r * 0.22, 0.0), color, w * 0.8)
+			_glow_line(Palette.closed(_diamond(focus, r * 0.42, r * 0.42, PI * 0.25)), color, w * 0.6, 0.7)
+		"shuttle":
+			# The square muzzle, the bolt flying out of it, and the narrow U of its way out and back.
+			var muzzle := c + Vector2(-r * 0.7, r * 0.55)
+			_glow_line(Palette.closed(_poly(muzzle, 4, r * 0.34, PI * 0.25)), color, w)
+			var dir := Vector2(1, -1).normalized()
+			var n := dir.orthogonal()
+			var far := muzzle + dir * r * 1.85
+			var path := PackedVector2Array([muzzle + n * r * 0.16, far + n * r * 0.16])
+			path.append_array(_arc_points(far, r * 0.16, dir.angle() + PI * 0.5, dir.angle() - PI * 0.5, 6))
+			path.append(muzzle - n * r * 0.16)
+			_glow_line(path, color, w * 0.6, 0.6)
+			_glow_shape(_diamond(muzzle + dir * r * 1.1 + n * r * 0.16, r * 0.42, r * 0.16, dir.angle()), color, w)
+		"strike":
+			# The hexagonal marker on the ground and the pillar of light coming down onto it.
+			var ground := c + Vector2(0, r * 0.45)
+			_glow_line(Palette.closed(_poly(ground, 6, r * 0.62, 0.0)), color, w)
+			for k in 4:
+				var d := Vector2.from_angle(PI * 0.5 * float(k))
+				_glow_seg(ground + d * r * 0.2, ground + d * r * 0.4, color, w * 0.6, 0.8)
+			draw_line(c + Vector2(0, -r * 1.15), ground, Color(color.r, color.g, color.b, 0.22), w * 5.0, true)
+			_glow_seg(c + Vector2(0, -r * 1.15), ground, color, w * 1.2)
+		"burst":
+			# The charge gauge three quarters round the ship, and the fan it lets go.
+			var ship := c + Vector2(-r * 0.45, r * 0.4)
+			_glow_line(_arc_points(ship, r * 0.48, PI * 0.25, PI * 1.75, 16), color, w)
+			_glow_shape(_diamond(ship, r * 0.16, r * 0.16, 0.0), color, w * 0.7)
+			var aim := -PI * 0.25
+			var fan := PackedVector2Array([ship + Vector2.from_angle(aim) * r * 0.62])
+			fan.append_array(_arc_points(ship, r * 1.75, aim - 0.42, aim + 0.42, 8))
+			_glow_shape(fan, color, w)
+		"shard":
+			# A broken enemy on the left; its pieces fly off to the right as the player's own diamonds.
+			var body := c + Vector2(-r * 0.5, r * 0.2)
+			var tri := _poly(body, 3, r * 0.55, -PI * 0.5)
+			_glow_seg(tri[0], tri[1].lerp(tri[0], 0.45), color, w * 0.8, 0.7)
+			_glow_seg(tri[1], tri[2], color, w * 0.8, 0.7)
+			_glow_seg(tri[2], tri[0].lerp(tri[2], 0.55), color, w * 0.8, 0.7)
+			for shard: Array in [[Vector2(0.55, -0.7), -0.9], [Vector2(0.8, 0.05), -0.1], [Vector2(0.5, 0.75), 0.7]]:
+				var at: Vector2 = c + (shard[0] as Vector2) * r
+				var angle: float = shard[1]
+				draw_line(body.lerp(at, 0.35), at.lerp(body, 0.25), faint, w * 0.8, true)
+				_glow_shape(_diamond(at, r * 0.34, r * 0.15, angle), color, w * 0.9)
 
 
 const SEG_WIDTH := 5.0

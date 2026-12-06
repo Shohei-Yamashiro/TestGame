@@ -231,10 +231,6 @@ static func _format_extra(passive_id: String, format: String, value: Variant) ->
 	if format == "turns":
 		return "%.2f" % (float(value) / TAU)
 	match passive_id:
-		"knock":
-			for grade: Array in Balance.KNOCK_GRADES:
-				if float(value) < float(grade[0]):
-					return str(TranslationServer.translate(grade[1]))
 		"rate":
 			return "%.2f" % (1.0 / float(value))
 	return "%d" % roundi(float(value))
@@ -250,6 +246,8 @@ static func passive_text(key: String, value: float, base: float) -> String:
 			return "×%.2f" % (1.0 - value)
 		"regen":
 			return "%.1f%%" % (value * 100.0)
+		"ratio":
+			return "%d%%" % roundi(value * 100.0)
 	return "×%.2f" % (value / base)
 
 
@@ -263,4 +261,6 @@ static func format_value(key: String, _is_weapon: bool, value: float) -> String:
 			return "%d%%" % roundi(value * 100.0)
 		"max":
 			return str(TranslationServer.translate("%d個")) % roundi(value)
+		"ramp":
+			return "×%.1f" % value
 	return "%d" % roundi(value)

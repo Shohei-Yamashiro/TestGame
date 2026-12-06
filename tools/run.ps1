@@ -5,7 +5,8 @@
 .DESCRIPTION
     1. Runs play.ps1: switches to the pinned branch (.git\play-pins, added with
        play.cmd <task> -Pin; a numbered menu when 2+ are pinned), else main. Never guesses.
-       If that fails (uncommitted changes, offline, ...), it warns and launches what is on disk.
+       If that fails (uncommitted changes, offline, ...), it shows why, waits for Enter, then launches
+       what is on disk. Every sync is recorded in .git\play-sync.log (result and the commit launched).
     2. If HEAD differs from the last import (stamp in .godot\last_import_head), re-imports the
        project (--headless --import) so new assets and class_name entries load. This also covers
        pulls or branch switches made outside this script.
@@ -68,15 +69,33 @@ try {
 
     if (-not $NoSync) {
         $synced = $false
+        $syncError = ''
         try {
             & (Join-Path $PSScriptRoot 'play.ps1')
             $synced = ($LASTEXITCODE -eq 0)
+            if (-not $synced) { $syncError = "play.ps1 exited with code $LASTEXITCODE" }
         } catch {
-            Write-Host $_.Exception.Message -ForegroundColor Yellow
+            $syncError = $_.Exception.Message
+            Write-Host $syncError -ForegroundColor Yellow
+        }
+        # Every sync is recorded, so "was it launched, and did it sync" can be answered afterwards.
+        $syncLog = git -C $Root rev-parse --git-path play-sync.log 2>$null
+        if ($syncLog) {
+            if (-not [IO.Path]::IsPathRooted($syncLog)) { $syncLog = Join-Path $Root $syncLog }
+            $result = if ($synced) { 'OK' } else { 'FAILED' }
+            $entry = @("[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] sync $result, HEAD $(git -C $Root log -1 --format='%h %s' 2>$null)")
+            if (-not $synced) { $entry += "    $syncError" }
+            Add-Content -Path $syncLog -Value $entry -Encoding UTF8 -ErrorAction SilentlyContinue
         }
         if (-not $synced) {
-            Write-Host 'Could not sync. Launching what is on disk now.' -ForegroundColor Yellow
-            Start-Sleep -Seconds 5
+            # Never fall back to the old version silently: say so and wait, so the owner knows what is about to run.
+            Write-Host ''
+            Write-Host 'Could not sync to the latest version (reason above).' -ForegroundColor Red
+            Write-Host "On disk: $(git -C $Root log -1 --format='%h %cd %s' --date=format:'%m-%d %H:%M' 2>$null)" -ForegroundColor Yellow
+            Write-Host 'This is NOT the latest. Please tell Claude that the sync failed.' -ForegroundColor Yellow
+            if (-not [Console]::IsInputRedirected) {
+                Read-Host 'Press Enter to start the version on disk anyway (or close this window)' | Out-Null
+            }
         }
     }
 

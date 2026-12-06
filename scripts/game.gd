@@ -40,6 +40,11 @@ const WEAPON_SCRIPTS := {
 	"tesseract": preload("res://scripts/weapons/tesseract.gd"),
 	"drain": preload("res://scripts/weapons/drain.gd"),
 	"mine": preload("res://scripts/weapons/mine.gd"),
+	"gravity": preload("res://scripts/weapons/gravity.gd"),
+	"prism": preload("res://scripts/weapons/prism.gd"),
+	"shuttle": preload("res://scripts/weapons/shuttle.gd"),
+	"strike": preload("res://scripts/weapons/strike.gd"),
+	"burst": preload("res://scripts/weapons/burst.gd"),
 }
 
 const UI_ACCENT := Color(0.35, 0.95, 1.0)
@@ -518,7 +523,7 @@ func _apply_stats() -> void:
 	player.move_speed = float(_passive_value("move", "speed"))
 	player.magnet_radius = float(_passive_value("magnet", "magnet"))
 	player.area_mult = float(_passive_value("area", "area"))
-	player.knock_mult = float(_passive_value("knock", "knock"))
+	player.shard_ratio = float(_passive_value("shard", "ratio"))
 	player.xp_mult = float(_passive_value("growth", "xp"))
 	player.armor = float(_passive_value("armor", "armor"))
 	player.regen = float(_passive_value("regen", "regen"))
