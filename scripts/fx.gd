@@ -89,6 +89,17 @@ func shatter(at: Vector2, color: Color, strength: float = 1.0) -> void:
 	_emit(Kind.RING, at, Vector2.ZERO, color, 0.0, 0.32, 6.0, 54.0 * strength)
 
 
+# A few diamond shards flung from one point to another, arriving almost at once.
+func shard_streak(from: Vector2, to: Vector2, color: Color) -> void:
+	var along := to - from
+	var life := 0.16
+	for i in 3:
+		var vel := along / life * randf_range(0.85, 1.05)
+		_emit(Kind.SHARD, from, vel.rotated(randf_range(-0.12, 0.12)), color, 0.0, life, randf_range(4.0, 6.0), 2.0,
+			along.angle(), randf_range(-10.0, 10.0))
+	_emit(Kind.RING, to, Vector2.ZERO, color, 0.0, 0.18, 3.0, 14.0)
+
+
 func ring(at: Vector2, color: Color, radius: float, duration: float) -> void:
 	_emit(Kind.RING, at, Vector2.ZERO, color, 0.0, duration, radius * 0.15, radius)
 

@@ -19,6 +19,15 @@ const MINE := Color(0.9, 0.55, 1.0)
 # Plasma flame left by the mine's burn: cool, so it still reads as the player's.
 const BURN := Color(0.5, 0.4, 1.0)
 const DRAIN := Color(0.62, 0.45, 1.0)
+const GRAVITY := Color(0.42, 0.5, 1.0)
+const PRISM := Color(0.8, 0.95, 1.0)
+# The prism's spectrum stays inside the cool half of the rainbow.
+const SPECTRUM: Array[Color] = [Color(0.35, 1.0, 0.7), Color(0.3, 0.8, 1.0), Color(0.5, 0.5, 1.0), Color(0.85, 0.5, 1.0)]
+const SHUTTLE := Color(0.4, 0.7, 1.0)
+const STRIKE := Color(0.6, 0.95, 1.0)
+const BURST := Color(0.5, 0.78, 1.0)
+# Shards of a defeated enemy turn to the player's side, so they fly as cool diamonds.
+const SHARD := Color(0.55, 0.9, 1.0)
 const GEM_TIERS: Array[Color] = [
 	Color(0.45, 1.0, 0.8),
 	Color(0.4, 0.85, 1.0),
@@ -39,6 +48,14 @@ const ENEMIES: Array[Color] = [
 const ENEMY_SHOT := Color(1.0, 0.35, 0.45)
 const SLOW := Color(0.6, 0.75, 1.0)
 const HEAL := Color(0.35, 1.0, 0.7)
+
+
+# A point on the cool spectrum, wrapping round: 0 and 1 are the same colour.
+static func spectrum(t: float) -> Color:
+	var n := SPECTRUM.size()
+	var x := fposmod(t, 1.0) * float(n)
+	var i := int(x) % n
+	return SPECTRUM[i].lerp(SPECTRUM[(i + 1) % n], x - floorf(x))
 
 
 # Values above 1.0 exceed the glow threshold and bloom under the HDR 2D environment.

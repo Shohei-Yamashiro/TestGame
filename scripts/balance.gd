@@ -33,7 +33,7 @@ const HEAL_SCORE := 50
 # "stats" entries are [key, level-up text, short label for the library table].
 
 # --- Passives: arrays are indexed by stage, so index 0 is the value before the passive is taken ---
-const PASSIVE_ORDER := ["attack", "rate", "move", "magnet", "max_hp", "regen", "area", "armor", "growth", "knock"]
+const PASSIVE_ORDER := ["attack", "rate", "move", "magnet", "max_hp", "regen", "area", "armor", "growth", "shard"]
 const PASSIVES := {
 	"attack": {
 		"name": "攻撃力",
@@ -82,10 +82,11 @@ const PASSIVES := {
 		"xp": [1.0, 1.12, 1.25, 1.4, 1.55, 1.7],
 		"stats": [["xp", "獲得経験値が増加", "経験値倍率"]],
 	},
-	"knock": {
-		"name": "衝撃",
-		"knock": [1.0, 1.4, 1.8, 2.2, 2.6, 3.0],
-		"stats": [["knock", "ノックバックが強くなる", "ノックバック倍率"]],
+	"shard": {
+		"name": "破片",
+		# Share of a defeated enemy's max HP dealt to each enemy a shard reaches.
+		"ratio": [0.0, 0.12, 0.18, 0.24, 0.3, 0.38],
+		"stats": [["ratio", "倒した敵が割れ、破片が近くの敵に当たる", "破片の威力（最大HP比）"]],
 	},
 }
 const BLASTER_SPECIAL_PIERCE := 3
@@ -94,7 +95,8 @@ const MILESTONE_STAGE := 3
 
 # --- Weapons: each stat array is indexed by level - 1 (Lv1..Lv5); the special keeps Lv5 stats ---
 const STARTING_WEAPON := "blaster"
-const WEAPON_ORDER := ["blaster", "homing", "orbit", "nova", "laser", "wings", "chain", "tesseract", "mine", "drain"]
+const WEAPON_ORDER := ["blaster", "homing", "orbit", "nova", "laser", "wings", "chain", "tesseract", "mine", "drain",
+	"gravity", "prism", "shuttle", "strike", "burst"]
 const WEAPONS := {
 	"blaster": {
 		"name": "ブラスター",
@@ -217,7 +219,112 @@ const WEAPONS := {
 		"special": "連鎖吸収",
 		"special_desc": "つないだ敵を倒すと、近くの敵へ線が自動で移る",
 	},
+	"gravity": {
+		"name": "重力井戸",
+		"desc": "敵が集まっている所に井戸を開き、周りの敵を引き寄せて削り続ける",
+		"damage": [3, 4, 5, 6, 8],
+		"radius": [90.0, 100.0, 110.0, 120.0, 130.0],
+		"interval": [5.0, 4.7, 4.4, 4.1, 3.8],
+		"stats": [["damage", "ダメージが増加", "ダメージ"], ["radius", "範囲が拡大", "半径"], ["interval", "攻撃速度が上昇", "攻撃速度（/秒）"]],
+		"milestone": "崩壊",
+		"milestone_desc": "消えるときに爆発し、集めた敵をまとめて攻撃する",
+		"special": "特異点",
+		"special_desc": "井戸が大きくなり、敵の弾も吸い込んで消す",
+	},
+	"prism": {
+		"name": "プリズム",
+		"desc": "一番HPの多い敵に光を集めて焼く。当て続けるほど威力が上がる",
+		"damage": [4, 5, 6, 8, 10],
+		# Damage multiplier reached after holding one target for PRISM_RAMP_TIME.
+		"ramp": [2.0, 2.2, 2.5, 2.7, 3.0],
+		"stats": [["damage", "ダメージが増加", "ダメージ"], ["ramp", "威力の上がり幅が増加", "最大倍率"]],
+		"milestone": "分光",
+		"milestone_desc": "HPの多い2体を同時に焼く",
+		"special": "スペクトル",
+		"special_desc": "焼き切った敵から光が弾け、周りの敵に飛び散る",
+	},
+	"shuttle": {
+		"name": "シャトルキャノン",
+		"desc": "近い敵へ光弾を撃ち出す。弾は敵を貫き、折り返して自機へ戻ってくる",
+		"damage": [10, 13, 16, 20, 26],
+		"range": [260.0, 280.0, 300.0, 320.0, 340.0],
+		"interval": [1.8, 1.65, 1.5, 1.4, 1.3],
+		"stats": [["damage", "ダメージが増加", "ダメージ"], ["range", "飛距離が伸びる", "飛距離"], ["interval", "攻撃速度が上昇", "攻撃速度（/秒）"]],
+		"milestone": "二連装",
+		"milestone_desc": "反対側にも同時にもう1発撃つ",
+		"special": "即時再装填",
+		"special_desc": "戻った弾を受け取った瞬間に撃ち返す。弾も大きくなる",
+	},
+	"strike": {
+		"name": "サテライトレイ",
+		"desc": "敵が一番集まっている所に印を付け、少し遅れて空から光を落とす",
+		"damage": [30, 38, 48, 60, 75],
+		"radius": [80.0, 86.0, 94.0, 102.0, 110.0],
+		"interval": [4.0, 3.75, 3.5, 3.25, 3.0],
+		"stats": [["damage", "ダメージが増加", "ダメージ"], ["radius", "範囲が拡大", "半径"], ["interval", "攻撃速度が上昇", "攻撃速度（/秒）"]],
+		"milestone": "二点照射",
+		"milestone_desc": "2番目に集まっている所にも同時に落とす",
+		"special": "制圧射撃",
+		"special_desc": "3か所に落とし、当たった敵を短時間しびれさせる",
+	},
+	"burst": {
+		"name": "チャージバースト",
+		"desc": "動いている間にエネルギーを溜め、立ち止まった瞬間に敵の多い方向へ一気に放つ",
+		"damage": [45, 58, 72, 90, 110],
+		# Seconds of movement for a full charge.
+		"interval": [2.8, 2.6, 2.4, 2.2, 2.0],
+		"stats": [["damage", "ダメージが増加", "ダメージ"], ["interval", "チャージが速くなる", "チャージ速度（/秒）"]],
+		"milestone": "拡散",
+		"milestone_desc": "放つ光の扇が広がる",
+		"special": "二段チャージ",
+		"special_desc": "満タンを超えてもう1段溜められ、放つと自機の周りの敵も弾き飛ばす",
+	},
 }
+# Shards from the "shard" passive: how many enemies one defeat reaches, and how far.
+const SHARD_COUNT := 3
+const SHARD_RADIUS := 90.0
+const SHARD_KNOCK := 4.0
+# The well picks the densest group within this distance of the player.
+const GRAVITY_RANGE := 420.0
+const GRAVITY_LIFE := 2.5
+const GRAVITY_TICK := 0.25
+# Pull reaches past the damage circle by this factor.
+const GRAVITY_PULL_REACH := 1.6
+# Pull speed: a flat part plus a share of the enemy's own speed, so fast enemies are still held.
+const GRAVITY_PULL := 80.0
+const GRAVITY_PULL_SHARE := 0.5
+const GRAVITY_COLLAPSE_RATIO := 4.0
+const GRAVITY_SPECIAL_RADIUS := 175.0
+const PRISM_RANGE := 560.0
+const PRISM_TICK := 0.2
+const PRISM_RAMP_TIME := 3.0
+const PRISM_BURST_RADIUS := 80.0
+const PRISM_BURST_RATIO := 5.0
+const SHUTTLE_AIM_RANGE := 420.0
+const SHUTTLE_SPEED := 620.0
+const SHUTTLE_RETURN_SPEED := 780.0
+const SHUTTLE_RETURN_ACCEL := 2600.0
+const SHUTTLE_TURN_PAUSE := 0.08
+const SHUTTLE_SIZE := 13.0
+const SHUTTLE_SPECIAL_SIZE := 19.0
+const STRIKE_RANGE := 520.0
+const STRIKE_DELAY := 0.7
+const STRIKE_STUN := 0.6
+# Extra strikes keep this many radii away from the ones already marked.
+const STRIKE_SPACING := 2.0
+const BURST_REACH := 320.0
+const BURST_CONE := 0.35
+const BURST_WIDE_CONE := 0.56
+# A stop this long releases the charge; shorter gaps are just a change of direction.
+const BURST_STOP_TIME := 0.08
+# Seconds the spray takes to reach the end of the fan; enemies are hit as it gets to them.
+const BURST_TRAVEL := 0.26
+const BURST_MIN_CHARGE := 0.25
+# A full charge held this long goes off by itself, so the weapon still works for a player who never stops.
+const BURST_AUTO := 2.0
+const BURST_OVERCHARGE := 2.0
+const BURST_RING := 110.0
+const BURST_RING_RATIO := 0.5
 const CHAIN_RANGE := 380.0
 const CHAIN_JUMP := 160.0
 const CHAIN_FALLOFF := 0.9
@@ -288,28 +395,35 @@ const REFLECT_DAMAGE_RATIO := 2.0
 const STAT_PASSIVES := {"damage": "attack", "interval": "rate", "radius": "area", "reach": "area", "width": "area"}
 # Level stats that change on reaching the special (Lv6): "+N" adds to the Lv5 value, a name reads a constant here.
 const WEAPON_LV6 := {
+	"gravity": {"radius": "GRAVITY_SPECIAL_RADIUS"},
 	"homing": {"count": "+1"},
 	"orbit": {"count": "+1"},
 	"wings": {"reach": "WINGS_SPECIAL_REACH", "feathers": 4},
 }
 # Fixed numbers outside the level arrays that a passive still scales, shown as extra table rows:
 # [passive, label, Lv1-5 value, Lv6 value, format]. Strings name a constant in this file, "" means "not used
-# at that stage" and null on Lv6 means "same as before". Knockback uses the weapon's own push.
+# at that stage" and null on Lv6 means "same as before". Knockback is not listed: no passive scales it any more,
+# and each weapon's push lives in its own script (KNOCK).
 # Keep in step with each weapon's area_of / cooldown_of / cooldown_mult / take_damage calls.
 const WEAPON_EXTRAS := {
-	"blaster": [["knock", "ノックバック", KNOCKBACK, null, ""]],
-	"homing": [["area", "爆発半径", "", "MISSILE_BLAST_RADIUS", ""], ["knock", "ノックバック", KNOCKBACK, null, ""]],
+	"blaster": [],
+	"homing": [["area", "爆発半径", "", "MISSILE_BLAST_RADIUS", ""]],
 	"orbit": [["rate", "ヒット頻度（/秒）", "ORBIT_HIT_COOLDOWN", null, ""], ["rate", "回転数（周/秒）", "ORBIT_SPEED", "ORBIT_SPECIAL_SPEED", "turns"],
-		["area", "回転半径", "ORBIT_RADIUS", "ORBIT_SPECIAL_RADIUS", ""], ["knock", "ノックバック", KNOCKBACK, 26.0, ""]],
-	"nova": [["area", "シールド半径", "", "RING_RADIUS", ""], ["rate", "シールド（/秒）", "", "AURA_TICK", ""], ["knock", "ノックバック", 14.0, null, ""]],
-	"laser": [["knock", "ノックバック", 6.0, null, ""]],
-	"wings": [["rate", "常時展開（/秒）", "", "WINGS_SPECIAL_TICK", ""], ["knock", "ノックバック", 18.0, null, ""]],
-	"chain": [["area", "連鎖距離", "CHAIN_JUMP", null, ""], ["area", "放電半径", "", "CHAIN_DISCHARGE_RADIUS", ""], ["knock", "ノックバック", 4.0, null, ""]],
-	"tesseract": [["area", "大きさ", "TESSERACT_RADIUS", null, ""], ["area", "飛距離", "TESSERACT_RANGE", null, ""], ["knock", "ノックバック", 6.0, null, ""]],
-	"mine": [["area", "感知半径", "MINE_TRIGGER", null, ""], ["area", "延焼半径", "", "MINE_SPREAD_RADIUS", ""], ["knock", "ノックバック", 12.0, null, ""]],
+		["area", "回転半径", "ORBIT_RADIUS", "ORBIT_SPECIAL_RADIUS", ""]],
+	"nova": [["area", "シールド半径", "", "RING_RADIUS", ""], ["rate", "シールド（/秒）", "", "AURA_TICK", ""]],
+	"laser": [],
+	"wings": [["rate", "常時展開（/秒）", "", "WINGS_SPECIAL_TICK", ""]],
+	"chain": [["area", "連鎖距離", "CHAIN_JUMP", null, ""], ["area", "放電半径", "", "CHAIN_DISCHARGE_RADIUS", ""]],
+	"tesseract": [["area", "大きさ", "TESSERACT_RADIUS", null, ""], ["area", "飛距離", "TESSERACT_RANGE", null, ""]],
+	"mine": [["area", "感知半径", "MINE_TRIGGER", null, ""], ["area", "延焼半径", "", "MINE_SPREAD_RADIUS", ""]],
 	"drain": [["area", "つなぐ距離", "DRAIN_RANGE", null, ""], ["area", "切れる距離", "DRAIN_BREAK", null, ""], ["area", "線が移る距離", "", "DRAIN_JUMP", ""]],
-}# Knockback reads as a grade rather than a raw push distance.
-const KNOCK_GRADES := [[8.0, "弱"], [16.0, "中"], [INF, "強"]]
+	"gravity": [],
+	"prism": [["rate", "照射（/秒）", "PRISM_TICK", null, ""], ["area", "拡散半径", "", "PRISM_BURST_RADIUS", ""]],
+	"shuttle": [["area", "弾の大きさ", "SHUTTLE_SIZE", "SHUTTLE_SPECIAL_SIZE", ""]],
+	"strike": [],
+	"burst": [["area", "射程", "BURST_REACH", null, ""], ["area", "周囲の衝撃", "", "BURST_RING", ""]],
+}
+
 
 # Gems: value thresholds for each look, and how close idle gems must be to fuse.
 const GEM_TIERS := [1, 3, 8, 20]

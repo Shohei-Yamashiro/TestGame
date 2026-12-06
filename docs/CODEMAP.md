@@ -3,7 +3,7 @@
 作業の前にこのファイルを読み、触る場所の当たりを付けてから、必要なファイルだけ開いてください。
 構成を変えたら（ファイルの追加・削除・役割の変更、画面・武器・敵の追加）、同じ PR でこのファイルも更新してください。
 
-最終更新：2026-12-06（T-20261206-002）
+最終更新：2026-12-06（T-20261206-008）
 
 ## 1. 全体像
 - Godot 4.7.2、GDScript のみ。3分間のサバイバー系アクション（攻撃は自動、移動だけ操作）
@@ -22,12 +22,13 @@
 | `scripts/game.gd` | 進行の中心：開始・ポーズ・終了、敵の押し合い、経験値と回復、レベルアップの候補、UI の切り替え |
 | `scripts/balance.gd` | 武器・パッシブ・敵・出現・スコアの調整値の表 |
 | `scripts/palette.gd` | 色定義とアートの決まり（味方は寒色・偶数角、敵は暖色・奇数角） |
+| `scripts/soft_draw.gd` | 帯・光線を端の辺が見えない形で描く部品（`beam`・`glow`）。演出で矩形を使うときはこれを通す（突進の予告線は例外） |
 | `scripts/spawner.gd` | 敵の出現（画面端の群れ・包囲リング）と、離れすぎた敵の呼び戻し |
 | `scripts/player.gd` | 自機（移動・HP・再生） |
 | `scripts/enemy.gd`・`enemy_shot.gd` | 敵（追跡・突進・砲台）と敵弾（周回シールドで反射） |
 | `scripts/gem.gd`・`heal_pickup.gd` | 経験値（段階表示と合体）・回復アイテム |
 | `scripts/bullet.gd` | 自機の弾 |
-| `scripts/weapons/` | 武器。`weapon.gd` が基底。blaster（ブラスター）・homing＋missile（誘導弾）・orbit（周回シールド）・nova（衝撃波）・wings（光の翼）・laser（レーザー）・chain（連鎖電撃）・tesseract（テセラクト）・mine（設置機雷）・drain（ドレインリンク） |
+| `scripts/weapons/` | 武器。`weapon.gd` が基底。blaster（ブラスター）・homing＋missile（誘導弾）・orbit（周回シールド）・nova（衝撃波）・wings（光の翼）・laser（レーザー）・chain（連鎖電撃）・tesseract（テセラクト）・mine（設置機雷）・drain（ドレインリンク）・gravity（重力井戸）・prism（プリズム）・shuttle（シャトルキャノン）・strike（サテライトレイ）・burst（チャージバースト）。`weapon.gd` の `densest_spot` は敵の密集地を探す（重力井戸・サテライトレイが使う） |
 | `scripts/camera_rig.gd` | カメラ（進行方向への先回り・揺れ） |
 | `scripts/score_store.gd` | ハイスコア TOP10 の記録と保存（旧 TestGame の保存先からの引き継ぎも） |
 | `scripts/audio.gd` | 効果音と BGM の再生 |
@@ -54,8 +55,8 @@
 | `localization_tests.gd` | 英訳の抜け・使われていない訳・`%d` などの一致、OS による初期言語、タイトルとポーズの言語・BGM・効果音のボタンと保存 |
 | `smoke.gd` | 全武器スペシャルで 60 秒 |
 | `bot.gd`・`bot_baseline.txt` | 固定シードのボット。基準値との差は警告のみ |
-| `passive_study.*`・`bot_summary.ps1` | バランス調整用（CI では実行しない） |
-| `visual/` | ウィンドウを開いて撮る確認用（CI では実行しない） |
+| `passive_study.*`・`bot_summary.ps1` | バランス調整用（CI では実行しない）。`passive_study.gd` は4番目の引数で武器の組を替えられる（例：`blaster,gravity` で武器1つの価値を測る） |
+| `visual/` | ウィンドウを開いて撮る確認用（CI では実行しない）。`new_weapons.gd` は武器1つを指定して連番の画像を撮る（GIF 用） |
 
 ## 4. ツール（`tools/`、書き出しに含めない）
 | ファイル | 役割 |

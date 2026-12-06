@@ -144,15 +144,9 @@ func test_weapon_passive_rows_match_the_weapon_scripts() -> void:
 				check(Balance.STAT_PASSIVES.get(k.get_string(1), "") == passive, "%s: stat %s should be marked as %s" % [id, k.get_string(1), passive])
 		for name in listed:
 			check(used.has(name), "%s lists %s but never scales it" % [id, name])
-		var knock_rows := (Balance.WEAPON_EXTRAS.get(id, []) as Array).filter(func(e): return e[0] == "knock")
-		var push: float = float(script.get_script_constant_map().get("KNOCK", Balance.KNOCKBACK))
-		if push <= 0.0:
-			check(knock_rows.is_empty(), "%s never pushes, so it should not list knockback" % id)
-		else:
-			check(knock_rows.size() == 1 and is_equal_approx(float(knock_rows[0][2]), push), "%s knockback row should read %.0f" % [id, push])
-	var orbit_knock: Array = Balance.WEAPON_EXTRAS["orbit"].filter(func(e): return e[0] == "knock")[0]
-	var orbit_script := load("res://scripts/weapons/orbit.gd") as GDScript
-	check(is_equal_approx(float(orbit_knock[3]), float(orbit_script.get_script_constant_map()["SPECIAL_KNOCKBACK"])), "orbit special knockback row is stale")
+		# Knockback stays internal (each script's KNOCK): the library no longer lists it.
+		for entry: Array in Balance.WEAPON_EXTRAS.get(id, []):
+			check(entry[0] != "", "%s row %s has no passive behind it" % [id, entry[1]])
 	var wings_script := load("res://scripts/weapons/wings.gd") as GDScript
 	check(int(Balance.WEAPON_LV6["wings"]["feathers"]) == (wings_script.get_script_constant_map()["WING_ANGLES"] as Array).size(), "wings Lv6 feather count is stale")
 
@@ -175,9 +169,6 @@ func test_library_marks_rows_with_passives() -> void:
 	check(radius[0] == "78" and radius[Balance.MAX_STAGE] == "112", "fixed rows should switch to the special value in Lv6: %s" % [radius])
 	var blast := Library.extra_texts(["area", "", "", "MISSILE_BLAST_RADIUS", ""])
 	check(blast[0] == "—" and blast[Balance.MAX_STAGE] == "64", "special-only rows should be blank before Lv6: %s" % [blast])
-	var push := Library.extra_texts(["knock", "", 14.0, 26.0, ""])
-	check(push[0] == "中" and push[Balance.MAX_STAGE] == "強", "knockback should read as grades: %s" % [push])
-	check(Library.extra_texts(["knock", "", 6.0, null, ""])[Balance.MAX_STAGE] == "弱", "a null Lv6 keeps the earlier value")
 	check(Library.extra_texts(["rate", "", "ORBIT_HIT_COOLDOWN", null, ""])[0] == "2.00", "rate rows should read as hits per second")
 	check(Library.extra_texts(["rate", "", "ORBIT_SPEED", null, "turns"])[0] == "%.2f" % (Balance.ORBIT_SPEED / TAU), "spin rows should read as turns per second")
 	library.free()
@@ -247,7 +238,9 @@ func test_art_rule_friendly() -> void:
 	for look in GemScript.LOOKS:
 		check(int(look["sides"]) % 2 == 0, "gem look with %d sides must be even" % look["sides"])
 	var friendly := [Palette.PLAYER, Palette.BULLET, Palette.BULLET_PIERCE, Palette.GEM, Palette.HOMING,
-		Palette.ORBIT, Palette.NOVA, Palette.LASER, Palette.WINGS, Palette.ELECTRIC, Palette.BURN]
+		Palette.ORBIT, Palette.NOVA, Palette.LASER, Palette.WINGS, Palette.ELECTRIC, Palette.BURN,
+		Palette.GRAVITY, Palette.PRISM, Palette.SHUTTLE, Palette.STRIKE, Palette.BURST, Palette.SHARD]
+	friendly.append_array(Palette.SPECTRUM)
 	friendly.append_array(Palette.GEM_TIERS)
 	for color in friendly:
 		check(color.b > color.r, "friendly color %s is not cool" % color)
@@ -1007,7 +1000,7 @@ func test_passives_reach_the_player() -> void:
 	check(is_equal_approx(p.magnet_radius, Balance.PASSIVES["magnet"]["magnet"][Balance.MAX_STAGE]), "magnet not applied")
 	check(is_equal_approx(p.move_speed, Balance.PASSIVES["move"]["speed"][Balance.MAX_STAGE]), "move speed not applied")
 	check(is_equal_approx(p.area_mult, Balance.PASSIVES["area"]["area"][Balance.MAX_STAGE]), "area_mult not applied")
-	check(is_equal_approx(p.knock_mult, Balance.PASSIVES["knock"]["knock"][Balance.MAX_STAGE]), "knock_mult not applied")
+	check(is_equal_approx(p.shard_ratio, Balance.PASSIVES["shard"]["ratio"][Balance.MAX_STAGE]), "shard_ratio not applied")
 	check(is_equal_approx(p.xp_mult, Balance.PASSIVES["growth"]["xp"][Balance.MAX_STAGE]), "xp_mult not applied")
 	check(is_equal_approx(p.armor, Balance.PASSIVES["armor"]["armor"][Balance.MAX_STAGE]), "armor not applied")
 	check(is_equal_approx(p.regen, Balance.PASSIVES["regen"]["regen"][Balance.MAX_STAGE]), "regen not applied")
@@ -1086,15 +1079,262 @@ func test_growth_banks_fractional_xp() -> void:
 	game.free()
 
 
-func test_knock_scales_enemy_push() -> void:
+func test_heavy_enemies_resist_knockback() -> void:
 	var game = _new_game()
 	game.spawner.spawn_enemy("tri", Vector2(300, 0))
-	var enemy = game.get_tree().get_nodes_in_group("enemies")[0]
-	enemy.hp = 1000
-	game.player.knock_mult = 2.0
-	var before: Vector2 = enemy.global_position
-	enemy.take_damage(1, Vector2.RIGHT, 10.0)
-	check(is_equal_approx(enemy.global_position.x - before.x, 20.0), "knock x2 should push 20, got %.2f" % (enemy.global_position.x - before.x))
+	game.spawner.spawn_enemy("hepta", Vector2(300, 300))
+	var enemies: Array = game.get_tree().get_nodes_in_group("enemies")
+	for enemy in enemies:
+		enemy.hp = 1000
+		var before: Vector2 = enemy.global_position
+		enemy.take_damage(1, Vector2.RIGHT, 10.0)
+		var expected: float = 10.0 * float(Balance.ENEMY_KINDS[enemy.kind].get("knock", 1.0))
+		check(is_equal_approx(enemy.global_position.x - before.x, expected), "%s should be pushed %.1f, got %.2f" % [enemy.kind, expected, enemy.global_position.x - before.x])
+	game.free()
+
+
+# --- Shard passive ---
+
+func test_shards_hit_the_nearest_few_and_do_not_chain() -> void:
+	var game = _new_game()
+	game.player.shard_ratio = 0.5
+	var victim = _sturdy_enemy(game, Vector2(400, 0))
+	victim.max_hp = 40
+	victim.hp = 1
+	var near: Array = []
+	for i in Balance.SHARD_COUNT + 1:
+		near.append(_sturdy_enemy(game, Vector2(400 + 20 * (i + 1), 0)))
+	var far = _sturdy_enemy(game, Vector2(400 + Balance.SHARD_RADIUS * 2.0, 0))
+	game._separate_enemies()
+	victim.take_damage(5, Vector2.RIGHT)
+	for i in Balance.SHARD_COUNT:
+		check(near[i].hp == 100000 - 20, "the %d nearest should take half the victim's max HP, took %d" % [Balance.SHARD_COUNT, 100000 - near[i].hp])
+	check(near[Balance.SHARD_COUNT].hp == 100000, "shards reach only the nearest %d" % Balance.SHARD_COUNT)
+	check(far.hp == 100000, "an enemy out of shard range is untouched")
+	# A shard kill must not shatter in turn.
+	var second = near[0]
+	var third = near[1]
+	second.max_hp = 1000
+	second.hp = 1
+	var before: int = third.hp
+	second._shard_hit = true
+	second.take_damage(5, Vector2.RIGHT)
+	check(third.hp == before, "an enemy finished by a shard should not throw shards")
+	game.free()
+
+
+func test_no_shards_without_the_passive() -> void:
+	var game = _new_game()
+	var victim = _sturdy_enemy(game, Vector2(400, 0))
+	var other = _sturdy_enemy(game, Vector2(430, 0))
+	game._separate_enemies()
+	victim.hp = 1
+	victim.take_damage(5, Vector2.RIGHT)
+	check(other.hp == 100000, "no shards before the passive is taken")
+	game.free()
+
+
+# --- Weapons added in v1.1.0 ---
+
+func test_gravity_pulls_grinds_and_collapses() -> void:
+	var game = _new_game()
+	var enemy = _sturdy_enemy(game, Vector2(300, 0))
+	var heavy = _sturdy_enemy(game, Vector2(300, 60))
+	heavy.knock_scale = 0.3
+	game._separate_enemies()
+	game._add_weapon("gravity")
+	var gravity = game.weapons["gravity"]
+	gravity._cd = 100.0
+	gravity.open_well(Vector2(380, 0))
+	var before: float = enemy.global_position.distance_to(Vector2(380, 0))
+	var heavy_before: float = heavy.global_position.distance_to(Vector2(380, 0))
+	gravity._physics_process(0.1)
+	var pulled: float = before - enemy.global_position.distance_to(Vector2(380, 0))
+	var heavy_pulled: float = heavy_before - heavy.global_position.distance_to(Vector2(380, 0))
+	check(pulled > 5.0, "an enemy near the well should be dragged toward it, moved %.2f" % pulled)
+	check(heavy_pulled < pulled * 0.5, "a heavy enemy should resist the pull")
+	game._separate_enemies()
+	var hp: int = enemy.hp
+	gravity._physics_process(Balance.GRAVITY_TICK)
+	check(enemy.hp == hp - int(gravity.stat("damage")), "the well should grind on each tick")
+	gravity.level = Balance.MILESTONE_STAGE
+	hp = enemy.hp
+	gravity.wells[0]["age"] = Balance.GRAVITY_LIFE
+	gravity.wells[0]["tick"] = 100.0
+	gravity._physics_process(0.01)
+	check(gravity.wells.is_empty(), "the well should close at the end of its life")
+	check(hp - enemy.hp == int(round(float(gravity.stat("damage")) * Balance.GRAVITY_COLLAPSE_RATIO)), "the milestone well should collapse with a blast")
+	game.free()
+
+
+func test_gravity_special_swallows_shots() -> void:
+	var game = _new_game()
+	_sturdy_enemy(game, Vector2(300, 0))
+	game._separate_enemies()
+	game._add_weapon("gravity")
+	var gravity = game.weapons["gravity"]
+	gravity.level = Balance.SPECIAL_STAGE
+	gravity._cd = 100.0
+	var shot = load("res://scripts/enemy_shot.gd").new()
+	game.world.add_child(shot)
+	shot.global_position = Vector2(310, 0)
+	gravity.open_well(Vector2(300, 0))
+	check(is_equal_approx(float(gravity.wells[0]["radius"]), Balance.GRAVITY_SPECIAL_RADIUS), "the special well uses its own radius")
+	gravity._physics_process(0.016)
+	check(shot.is_queued_for_deletion(), "the special well should swallow enemy shots")
+	game.free()
+
+
+func test_shuttle_hits_on_the_way_out_and_back() -> void:
+	var game = _new_game()
+	var enemy = _sturdy_enemy(game, Vector2(150, 0))
+	game._separate_enemies()
+	game._add_weapon("shuttle")
+	var shuttle = game.weapons["shuttle"]
+	shuttle._cd = 0.0
+	var docked := false
+	for i in 240:
+		game._separate_enemies()
+		shuttle._physics_process(1.0 / 60.0)
+		if i > 5 and not shuttle.barrels[0]["flying"]:
+			docked = true
+			break
+	check(docked, "the shuttle should come home")
+	check(enemy.hp == 100000 - 2 * int(shuttle.stat("damage")), "an enemy on the line is hit once each way, lost %d" % (100000 - enemy.hp))
+	shuttle.level = Balance.MILESTONE_STAGE
+	shuttle._cd = 0.0
+	shuttle._physics_process(1.0 / 60.0)
+	check(shuttle.barrels.size() == 2 and shuttle.barrels[1]["flying"], "the milestone adds a second barrel")
+	check((shuttle.barrels[0]["dir"] as Vector2).dot(shuttle.barrels[1]["dir"]) < -0.99, "the second shuttle flies the opposite way")
+	game.free()
+
+
+func test_shuttle_special_fires_again_on_docking() -> void:
+	var game = _new_game()
+	_sturdy_enemy(game, Vector2(150, 0))
+	game._separate_enemies()
+	game._add_weapon("shuttle")
+	var shuttle = game.weapons["shuttle"]
+	shuttle.level = Balance.SPECIAL_STAGE
+	shuttle._cd = 0.0
+	shuttle._physics_process(1.0 / 60.0)
+	shuttle._cd = 100.0
+	shuttle._dock(0, shuttle.barrels[0])
+	check(shuttle.barrels[0]["flying"], "the special should launch again the moment it docks")
+	check(is_equal_approx(shuttle.shot_size(), Balance.SHUTTLE_SPECIAL_SIZE), "the special shuttle is larger")
+	# A barrel left at home while the other is out must not stay there (it used to wait for a volley that never came).
+	shuttle.barrels[1]["flying"] = false
+	shuttle._physics_process(1.0 / 60.0)
+	check(shuttle.barrels[0]["flying"] and shuttle.barrels[1]["flying"], "with the special an idle barrel fires by itself")
+	game.free()
+
+
+func test_strike_marks_the_densest_group_then_lands() -> void:
+	var game = _new_game()
+	var lone = _sturdy_enemy(game, Vector2(-300, 0))
+	var group: Array = []
+	for i in 4:
+		group.append(_sturdy_enemy(game, Vector2(300 + 15 * i, 0)))
+	game._separate_enemies()
+	game._add_weapon("strike")
+	var strike = game.weapons["strike"]
+	var spots: Array = strike.pick_spots()
+	check(spots.size() == 1 and (spots[0] as Vector2).x > 0.0, "Lv1 should mark only the densest group")
+	strike._cd = 0.0
+	strike._physics_process(0.01)
+	check(strike.marks.size() == 1 and group[0].hp == 100000, "the mark should not hurt before it lands")
+	strike._physics_process(Balance.STRIKE_DELAY)
+	check(group[0].hp == 100000 - int(strike.stat("damage")), "the strike should land after the delay")
+	check(lone.hp == 100000, "an enemy outside the circle is untouched")
+	strike.level = Balance.MILESTONE_STAGE
+	game._separate_enemies()
+	check(strike.pick_spots().size() == 2, "the milestone should also mark the second group")
+	game.free()
+
+
+func test_prism_burns_the_toughest_and_ramps_up() -> void:
+	var game = _new_game()
+	var weak = _sturdy_enemy(game, Vector2(100, 0))
+	var tough = _sturdy_enemy(game, Vector2(300, 0))
+	weak.hp = 500
+	game._separate_enemies()
+	game._add_weapon("prism")
+	var prism = game.weapons["prism"]
+	prism._physics_process(0.01)
+	check(prism.beams[0]["target"] == tough, "the beam should pick the enemy with the most HP, not the nearest")
+	check(tough.hp == 100000 - int(prism.stat("damage")), "the first tick does base damage")
+	check(is_equal_approx(prism.ramp_of(Balance.PRISM_RAMP_TIME), float(prism.stat("ramp"))), "a held beam reaches the level's ramp")
+	prism.beams[0]["held"] = Balance.PRISM_RAMP_TIME
+	prism.beams[0]["tick"] = 0.0
+	var hp: int = tough.hp
+	prism._physics_process(0.01)
+	check(hp - tough.hp == int(round(float(prism.stat("damage")) * float(prism.stat("ramp")))), "a held beam burns harder")
+	prism.level = Balance.MILESTONE_STAGE
+	prism._physics_process(0.01)
+	check(prism.beams.size() == 2 and prism.beams[1]["target"] == weak, "the milestone's second beam takes the next toughest")
+	game.free()
+
+
+func test_prism_special_scatters_on_a_kill() -> void:
+	var game = _new_game()
+	var target = _sturdy_enemy(game, Vector2(300, 0))
+	var near = _sturdy_enemy(game, Vector2(330, 0))
+	near.hp = 5000
+	game._separate_enemies()
+	game._add_weapon("prism")
+	var prism = game.weapons["prism"]
+	prism.level = Balance.SPECIAL_STAGE
+	prism._physics_process(0.01)
+	check(prism.beams[0]["target"] == target, "the first beam is on the toughest")
+	target.hp = 1
+	prism.beams[0]["tick"] = 0.0
+	prism.beams[1]["tick"] = 100.0
+	var hp: int = near.hp
+	prism._physics_process(0.01)
+	check(not is_instance_valid(target) or not target.alive, "the beam should finish its target")
+	check(near.hp < hp, "the special should scatter light onto enemies nearby")
+	game.free()
+
+
+func test_burst_charges_on_the_move_and_fires_on_a_stop() -> void:
+	var game = _new_game()
+	var ahead = _sturdy_enemy(game, Vector2(200, 0))
+	var behind = _sturdy_enemy(game, Vector2(-200, 0))
+	_sturdy_enemy(game, Vector2(220, 20))
+	game._separate_enemies()
+	game._add_weapon("burst")
+	var burst = game.weapons["burst"]
+	burst._physics_process(0.5)
+	check(burst.charge == 0.0, "standing still should not charge")
+	game.player.velocity = Vector2(100, 0)
+	burst._physics_process(float(burst.stat("interval")) * 0.5)
+	check(is_equal_approx(burst.charge, 0.5), "half the charge time on the move should give half a charge, got %.2f" % burst.charge)
+	check(ahead.hp == 100000, "it must not fire while the ship keeps moving below a full charge")
+	game.player.velocity = Vector2.ZERO
+	burst._physics_process(Balance.BURST_STOP_TIME * 0.5)
+	check(ahead.hp == 100000, "a brief gap between key presses must not release the charge")
+	burst._physics_process(Balance.BURST_STOP_TIME)
+	check(ahead.hp == 100000, "the spray needs a moment to reach an enemy this far out")
+	burst._physics_process(Balance.BURST_TRAVEL)
+	check(ahead.hp == 100000 - int(round(float(burst.stat("damage")) * 0.5)), "stopping should release the charge at its current power, lost %d" % (100000 - ahead.hp))
+	check(behind.hp == 100000, "the fan points at the thicker crowd, not at the lone enemy behind")
+	check(burst.charge == 0.0, "firing spends the charge")
+	game.free()
+
+
+func test_burst_fires_by_itself_when_held_full() -> void:
+	var game = _new_game()
+	var enemy = _sturdy_enemy(game, Vector2(200, 0))
+	game._separate_enemies()
+	game._add_weapon("burst")
+	var burst = game.weapons["burst"]
+	game.player.velocity = Vector2(0, 100)
+	burst._physics_process(float(burst.stat("interval")))
+	check(is_equal_approx(burst.charge, 1.0) and enemy.hp == 100000, "a full charge is held at first")
+	burst._physics_process(Balance.BURST_AUTO)
+	check(enemy.hp == 100000 - int(burst.stat("damage")), "a full charge held too long should fire by itself")
+	burst.level = Balance.SPECIAL_STAGE
+	check(is_equal_approx(burst.max_charge(), Balance.BURST_OVERCHARGE), "the special charges past full")
 	game.free()
 
 

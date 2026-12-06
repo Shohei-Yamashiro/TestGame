@@ -15,6 +15,7 @@ var kind := "tri"
 var radius := 11.0
 var speed := 95.0
 var hp := 10
+var max_hp := 10
 var contact_damage := 5
 var xp_value := 1
 var points := 10
@@ -53,6 +54,8 @@ var _burn_damage := 0
 # Above zero, the fire jumps this far to nearby enemies when this one dies burning.
 var _burn_spread := 0.0
 var _drawn_look := 0
+# Set while a shard is hitting this enemy: one defeated by a shard does not shatter again.
+var _shard_hit := false
 # Created on the first burn; the flames flicker every frame while the body stays cached.
 var _flames: Node2D
 
@@ -66,6 +69,7 @@ func setup(enemy_kind: String, t: float) -> void:
 	knock_scale = data.get("knock", 1.0)
 	radius = data["radius"]
 	hp = int(round(Balance.ENEMY_BASE_HP * float(data["hp"]) * Balance.enemy_hp_scale(t)))
+	max_hp = hp
 	speed = Balance.enemy_speed(t) * float(data["speed"])
 	contact_damage = int(round(float(int(data["damage"]) + int(t / 60.0) * 2) * Balance.ENEMY_DAMAGE_MULT))
 	xp_value = data["xp"]
@@ -245,13 +249,48 @@ func take_damage(amount: int, from_dir: Vector2, knockback: float = Balance.KNOC
 		Audio.sfx("kill", clampf(12.0 / radius, 0.6, 1.2))
 		if _burn_time > 0.0 and _burn_spread > 0.0:
 			_spread_fire()
+		if not _shard_hit:
+			_throw_shards()
 		died.emit(global_position, xp_value, points)
 		queue_free()
 		return
 	Audio.sfx("hit")
 	if _state == State.CHASE:
-		var boost: float = float(_player.get("knock_mult")) if _player != null else 1.0
-		global_position += from_dir * knockback * knock_scale * boost
+		global_position += from_dir * knockback * knock_scale
+
+
+# Dragged by a gravity well. Follows the knockback rule: heavy kinds resist, and a charge is never bent.
+func pull(toward: Vector2, distance: float) -> void:
+	if alive and _state == State.CHASE:
+		global_position += toward * distance * knock_scale
+
+
+# The "shard" passive: the pieces of a defeated enemy hit the nearest few around it.
+func _throw_shards() -> void:
+	var ratio: float = float(_player.get("shard_ratio")) if _player != null else 0.0
+	if ratio <= 0.0:
+		return
+	var game := get_tree().get_first_node_in_group("game")
+	if game == null:
+		return
+	var near: Array = []
+	for node in game.query_enemies(global_position, Balance.SHARD_RADIUS):
+		if node == self or not is_instance_valid(node) or not node.alive:
+			continue
+		var dist := global_position.distance_squared_to(node.global_position)
+		if dist <= Balance.SHARD_RADIUS * Balance.SHARD_RADIUS:
+			near.append([dist, node])
+	near.sort_custom(func(a, b): return a[0] < b[0])
+	var damage := maxi(1, int(round(float(max_hp) * ratio)))
+	var fx := get_tree().get_first_node_in_group("fx")
+	for i in mini(Balance.SHARD_COUNT, near.size()):
+		var other = near[i][1]
+		var dir: Vector2 = (other.global_position - global_position).normalized()
+		if fx:
+			fx.shard_streak(global_position, other.global_position, Palette.hdr(Palette.SHARD, 1.8))
+		other._shard_hit = true
+		other.take_damage(damage, dir, Balance.SHARD_KNOCK)
+		other._shard_hit = false
 
 
 func _outline(r: float, turn: float) -> PackedVector2Array:
