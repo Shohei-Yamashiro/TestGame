@@ -4,6 +4,7 @@ signal chosen(index: int)
 
 const Palette := preload("res://scripts/palette.gd")
 const Balance := preload("res://scripts/balance.gd")
+const ItemIconScript := preload("res://scripts/item_icon.gd")
 
 @onready var _buttons: Array[Button] = [$Root/Choice0, $Root/Choice1, $Root/Choice2]
 
@@ -29,6 +30,7 @@ func show_choices(choices: Array[String], level_of: Callable) -> void:
 		var data: Dictionary = Balance.WEAPONS[parts[1]] if is_weapon else Balance.PASSIVES[parts[1]]
 		var stage: int = level_of.call(id)
 		icon.configure(parts[1], is_weapon, stage + 1, true)
+		_tint_card(button, ItemIconScript.COLORS.get(parts[1], Color(0.35, 0.95, 1)))
 		if is_weapon and stage == Balance.MAX_STAGE:
 			heading.text = tr("★ %s  スペシャル：%s") % [tr(data["name"]), tr(data["special"])]
 			detail.text = tr(data["special_desc"])
@@ -48,6 +50,22 @@ func show_choices(choices: Array[String], level_of: Callable) -> void:
 			detail.text = stats_detail(data, stage - offset, stage + 1 - offset)
 			heading.add_theme_color_override("font_color", Color(0.96, 0.97, 0.98))
 	visible = true
+
+
+# Edges each card in its item's colour, with a thick left edge like a tab, so the three choices read apart at a glance.
+func _tint_card(button: Button, color: Color) -> void:
+	for state in ["normal", "hover", "focus", "pressed"]:
+		var base := button.get_theme_stylebox(state, "Button")
+		if not (base is StyleBoxFlat):
+			continue
+		var style := (base as StyleBoxFlat).duplicate() as StyleBoxFlat
+		var strong: bool = state != "normal"
+		style.border_color = Color(color, 1.0 if strong else 0.55)
+		style.border_width_left = 6
+		if strong:
+			style.shadow_color = Color(color, 0.35)
+			style.shadow_size = 10
+		button.add_theme_stylebox_override(state, style)
 
 
 # Names only the stats that change between the two indices.
