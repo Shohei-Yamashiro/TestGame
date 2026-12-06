@@ -7,8 +7,9 @@ extends RefCounted
 
 # A beam from `from` to `to` that is brightest along its centre line and fades to clear at `half_width`.
 # `head` and `tail` are the shares of the length over which it fades in at the start and out at the end.
+# `start_scale` is the width at `from` as a share of the width at `to` (below 1 the beam is slimmer at its root).
 static func beam(canvas: CanvasItem, from: Vector2, to: Vector2, half_width: float, color: Color,
-		head := 0.1, tail := 0.25) -> void:
+		head := 0.1, tail := 0.25, start_scale := 1.0) -> void:
 	var along := to - from
 	if along.length_squared() < 1.0 or half_width <= 0.0:
 		return
@@ -22,7 +23,9 @@ static func beam(canvas: CanvasItem, from: Vector2, to: Vector2, half_width: flo
 		var cb := Color(color.r, color.g, color.b, alphas[i + 1])
 		var clear := Color(color.r, color.g, color.b, 0.0)
 		for sign: float in [-1.0, 1.0]:
-			canvas.draw_primitive(PackedVector2Array([a, b, b + side * sign, a + side * sign]),
+			var wa := lerpf(start_scale, 1.0, stops[i]) * sign
+			var wb := lerpf(start_scale, 1.0, stops[i + 1]) * sign
+			canvas.draw_primitive(PackedVector2Array([a, b, b + side * wb, a + side * wa]),
 				PackedColorArray([ca, cb, clear, clear]), PackedVector2Array())
 
 

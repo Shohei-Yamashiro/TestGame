@@ -5,7 +5,9 @@ extends "res://scripts/weapons/weapon.gd"
 # an enemy the beam finishes bursts into light that scatters onto those around it.
 
 const KNOCK := 0.0
-const CRYSTAL_OFFSET := Vector2(-22.0, -30.0)
+# The crystal trails behind the ship at this distance and catches up at this rate (per second).
+const CRYSTAL_TRAIL := 40.0
+const CRYSTAL_FOLLOW := 3.5
 const CRYSTAL_SIZE := 9.0
 const BURST_SHOW := 0.25
 const BURST_RAYS := 8
@@ -13,6 +15,8 @@ const STRANDS := 4
 const STRAND_STEPS := 14
 
 var _time := 0.0
+var _crystal := Vector2.ZERO
+var _crystal_set := false
 # One per beam: {"target", "held", "tick", "end"}
 var beams: Array[Dictionary] = []
 # {"pos", "age", "radius"}
@@ -37,6 +41,12 @@ func ramp_of(held: float) -> float:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	# The crystal floats to a spot behind the ship, a little late, so it swings round as the ship turns.
+	var rest: Vector2 = player.global_position - player.facing * CRYSTAL_TRAIL
+	if not _crystal_set:
+		_crystal = rest
+		_crystal_set = true
+	_crystal = _crystal.lerp(rest, 1.0 - exp(-CRYSTAL_FOLLOW * delta))
 	while beams.size() < beam_count():
 		beams.append({"target": null, "held": 0.0, "tick": 0.0, "end": Vector2.ZERO})
 	var origin := player.global_position
@@ -114,7 +124,7 @@ func scatter(at: Vector2, tick_damage: int) -> void:
 
 
 func _crystal_pos() -> Vector2:
-	return player.global_position + CRYSTAL_OFFSET + Vector2(0, sin(_time * 2.4) * 3.0)
+	return _crystal + Vector2(0, sin(_time * 2.4) * 3.0)
 
 
 func _draw() -> void:

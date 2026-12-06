@@ -2,6 +2,9 @@ extends "res://scripts/weapons/weapon.gd"
 
 const KNOCK := 6.0
 
+# The beam is drawn this much slimmer at the ship than at its far end.
+const ROOT_WIDTH := 0.8
+
 var _cd := 0.8
 var _beams: Array[Dictionary] = []
 
@@ -61,14 +64,14 @@ func _draw() -> void:
 		var to: Vector2 = beam["to"]
 		# The tail retracts from the muzzle toward the far end.
 		var from: Vector2 = (beam["from"] as Vector2).lerp(to, ease(t, 1.6))
-		# Soft-edged layers that thin out toward the far end, so the beam has no visible sides or cut-off tip.
+		# Soft-edged layers, a touch slimmer at the root than at the far end, so the beam has no visible sides.
 		var glow := Palette.hdr(Palette.LASER, 1.0)
 		glow.a = 0.45 * fade
-		SoftDraw.beam(self, from, to, width * 2.0, glow, 0.04, 0.3)
+		SoftDraw.beam(self, from, to, width * 2.0, glow, 0.04, 0.1, ROOT_WIDTH)
 		var body := Palette.hdr(Palette.LASER, 1.8)
 		body.a = 0.9 * fade
-		SoftDraw.beam(self, from, to, width * 0.8, body, 0.03, 0.25)
+		SoftDraw.beam(self, from, to, width * 0.8, body, 0.03, 0.07, ROOT_WIDTH)
 		var core := Palette.hdr(Palette.LASER.lerp(Color.WHITE, 0.6), 2.4)
 		core.a = fade
-		SoftDraw.beam(self, from, to, width * 0.3, core, 0.02, 0.2)
-		SoftDraw.glow(self, from, width * 1.6, Color(glow, 0.6 * fade))
+		SoftDraw.beam(self, from, to, width * 0.3, core, 0.02, 0.05, ROOT_WIDTH)
+		SoftDraw.glow(self, from, width * 1.6 * ROOT_WIDTH, Color(glow, 0.6 * fade))

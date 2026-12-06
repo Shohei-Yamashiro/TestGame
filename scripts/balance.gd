@@ -318,7 +318,7 @@ const BURST_WIDE_CONE := 0.56
 # A stop this long releases the charge; shorter gaps are just a change of direction.
 const BURST_STOP_TIME := 0.08
 # Seconds the spray takes to reach the end of the fan; enemies are hit as it gets to them.
-const BURST_TRAVEL := 0.18
+const BURST_TRAVEL := 0.26
 const BURST_MIN_CHARGE := 0.25
 # A full charge held this long goes off by itself, so the weapon still works for a player who never stops.
 const BURST_AUTO := 2.0

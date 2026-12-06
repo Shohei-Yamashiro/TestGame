@@ -6,9 +6,10 @@ extends "res://scripts/weapons/weapon.gd"
 # charges one stage past full and also blasts everything around the ship.
 
 const KNOCK := 18.0
-const SHOT_FADE := 0.22
-const PELLETS := 14
-const PELLETS_PER_POWER := 12
+const SHOT_FADE := 0.3
+const PELLETS := 5
+const PELLETS_PER_POWER := 5
+const TAIL := 90.0
 const MUZZLE_SHOW := 0.12
 const GAUGE_RADIUS := 30.0
 const AIM_SAMPLES := 24
@@ -154,7 +155,7 @@ func fire(dir: Vector2, power: float) -> void:
 		pellets.append({
 			"turn": lerpf(-half, half, fposmod(float(k) * 0.618034 + 0.31, 1.0)),
 			"far": 0.5 + 0.5 * fposmod(float(k) * 0.754878 + 0.17, 1.0),
-			"size": 2.6 + 2.6 * fposmod(float(k) * 0.569840, 1.0),
+			"size": 4.0 + 2.5 * fposmod(float(k) * 0.569840, 1.0),
 		})
 	shots.append({"from": origin, "dir": dir, "reach": far, "cone": half, "age": 0.0, "power": power,
 		"damage": damage, "hit": {}, "pellets": pellets})
@@ -181,8 +182,10 @@ func _draw() -> void:
 			var at := from + way * far * float(pellet["far"]) * eased
 			var size := float(pellet["size"]) * (0.6 + 0.4 * fade)
 			var tail := Palette.hdr(Palette.BURST, 1.4)
-			tail.a = 0.6 * fade * (1.0 - out * 0.7)
-			SoftDraw.beam(self, at - way * (10.0 + 46.0 * (1.0 - out)), at, size * 0.9, tail, 0.7, 0.0)
+			tail.a = 0.75 * fade
+			# The tail never reaches back past the muzzle, and shortens as the pellet slows.
+			var length := minf(TAIL * (1.0 - 0.6 * out), from.distance_to(at))
+			SoftDraw.beam(self, at - way * length, at, size * 0.8, tail, 0.9, 0.0, 0.2)
 			var body := Palette.hdr(Palette.BURST.lerp(Color.WHITE, 0.45), 2.2)
 			body.a = fade
 			var side := way.orthogonal()
