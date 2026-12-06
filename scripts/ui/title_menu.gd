@@ -9,6 +9,7 @@ signal licenses_requested
 const Palette := preload("res://scripts/palette.gd")
 const ScoreStore := preload("res://scripts/score_store.gd")
 const UiText := preload("res://scripts/ui/ui_text.gd")
+const Language := preload("res://scripts/language.gd")
 
 const MEDAL_COLORS: Array[Color] = [Color(1.0, 0.85, 0.35), Color(0.85, 0.9, 0.98), Color(1.0, 0.65, 0.4)]
 
@@ -23,8 +24,16 @@ func _ready() -> void:
 	$Root/LibraryButton.pressed.connect(library_requested.emit)
 	$Root/LicensesButton.pressed.connect(licenses_requested.emit)
 	$Root/Quit.pressed.connect(quit_requested.emit)
+	$Root/LanguageButton.pressed.connect(toggle_language)
 	$Root/Ranking/Back.pressed.connect(ranking_requested.emit.bind(false))
 	$Root/Ranking/Heading.text = "HIGH SCORE  TOP %d" % ScoreStore.MAX_RECORDS
+
+
+# Every node with translated text redraws itself; the choice is kept unless runs are not saving.
+func toggle_language() -> void:
+	var language := Language.other(Language.current())
+	Language.apply(language)
+	Language.save(language, Language.CONFIG_PATH if ScoreStore.persist else "")
 
 
 func is_ranking_open() -> bool:
@@ -43,7 +52,7 @@ func show_ranking(open: bool, records: Array) -> void:
 	for child in _rows.get_children():
 		child.queue_free()
 	if records.is_empty():
-		var empty := _cell("まだ記録がありません", Vector2(290, 300), Vector2(700, 32), 22, Color(0.6, 0.7, 0.8))
+		var empty := _cell(tr("まだ記録がありません"), Vector2(290, 300), Vector2(700, 32), 22, Color(0.6, 0.7, 0.8))
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		return
 	for i in records.size():

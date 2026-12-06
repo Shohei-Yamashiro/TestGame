@@ -29,6 +29,8 @@ func _process(_delta: float) -> bool:
 
 func _run_all() -> void:
 	seed(1)
+	# Japanese is the source text the checks below compare with; English is switched on where it is tested.
+	TranslationServer.set_locale("ja")
 	var tests := 0
 	for method in get_method_list():
 		var name: String = method["name"]
@@ -761,6 +763,10 @@ func test_mine_special_spreads_fire_on_death() -> void:
 
 
 # Lines a label needs for text, from its own font, size and width (wrapping can only add a little, hence the margin).
+func _translate(text: String) -> String:
+	return str(TranslationServer.translate(text))
+
+
 func _lines_needed(label: Label, text: String) -> int:
 	var font := label.get_theme_font("font")
 	var size := label.get_theme_font_size("font_size")
@@ -802,7 +808,7 @@ func _collect_text_files(dir: String, out: Array[String]) -> void:
 	for sub in DirAccess.get_directories_at(dir):
 		_collect_text_files(dir.path_join(sub), out)
 	for file in DirAccess.get_files_at(dir):
-		if file.get_extension() in ["gd", "tscn", "tres"]:
+		if file.get_extension() in ["gd", "tscn", "tres", "po"]:
 			out.append(dir.path_join(file))
 
 
@@ -811,7 +817,7 @@ func test_bundled_font_covers_every_ui_character() -> void:
 	var fonts: Array[Font] = [theme_font]
 	fonts.append_array(theme_font.fallbacks)
 	var files: Array[String] = []
-	for dir in ["res://scripts", "res://scenes"]:
+	for dir in ["res://scripts", "res://scenes", "res://translations"]:
 		_collect_text_files(dir, files)
 	var missing := {}
 	for path in files:
@@ -830,22 +836,27 @@ func test_level_up_texts_fit_their_cards() -> void:
 	var detail: Label = layer.get_node("Root/Choice0/Detail")
 	check(detail.autowrap_mode != TextServer.AUTOWRAP_OFF, "level-up detail should wrap onto a second line")
 	var LevelUp = load("res://scripts/ui/level_up.gd")
-	var headings: Array[String] = []
-	var details: Array[String] = []
-	for id in Balance.WEAPON_ORDER:
-		var d: Dictionary = Balance.WEAPONS[id]
-		headings.append_array(["%s   NEW" % d["name"], "◆ %s  強化：%s" % [d["name"], d["milestone"]], "★ %s  スペシャル：%s" % [d["name"], d["special"]]])
-		details.append_array([d["desc"], d["milestone_desc"], d["special_desc"]])
-		for i in Balance.MAX_STAGE - 1:
-			details.append(LevelUp.stats_detail(d, i, i + 1))
-	for id in Balance.PASSIVE_ORDER:
-		headings.append("%s   NEW" % Balance.PASSIVES[id]["name"])
-		for i in Balance.MAX_STAGE:
-			details.append(LevelUp.stats_detail(Balance.PASSIVES[id], i, i + 1))
-	for text in headings:
-		check(_lines_needed(heading, text) == 1, "level-up heading must fit on one line: %s" % text)
-	for text in details:
-		check(_lines_needed(detail, text) <= 2, "level-up detail must fit in two lines: %s" % text)
+	for language in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		var t := _translate
+		var headings: Array[String] = []
+		var details: Array[String] = []
+		for id in Balance.WEAPON_ORDER:
+			var d: Dictionary = Balance.WEAPONS[id]
+			headings.append_array(["%s   NEW" % t.call(d["name"]), t.call("◆ %s  強化：%s") % [t.call(d["name"]), t.call(d["milestone"])],
+				t.call("★ %s  スペシャル：%s") % [t.call(d["name"]), t.call(d["special"])]])
+			details.append_array([t.call(d["desc"]), t.call(d["milestone_desc"]), t.call(d["special_desc"])])
+			for i in Balance.MAX_STAGE - 1:
+				details.append(LevelUp.stats_detail(d, i, i + 1))
+		for id in Balance.PASSIVE_ORDER:
+			headings.append("%s   NEW" % t.call(Balance.PASSIVES[id]["name"]))
+			for i in Balance.MAX_STAGE:
+				details.append(LevelUp.stats_detail(Balance.PASSIVES[id], i, i + 1))
+		for text in headings:
+			check(_lines_needed(heading, text) == 1, "[%s] level-up heading must fit on one line: %s" % [language, text])
+		for text in details:
+			check(_lines_needed(detail, text) <= 2, "[%s] level-up detail must fit in two lines: %s" % [language, text])
+	TranslationServer.set_locale("ja")
 	layer.free()
 
 
@@ -857,12 +868,16 @@ func test_library_texts_fit_their_boxes() -> void:
 	var milestone: Label = body.get_node("Notes/Milestone")
 	# The two boxes share the body width side by side; the container sets this at runtime.
 	milestone.size = Vector2((body.size.x - 10.0) * 0.5, milestone.size.y)
-	for id in Balance.WEAPON_ORDER:
-		var d: Dictionary = Balance.WEAPONS[id]
-		check(_lines_needed(desc, d["desc"]) <= 2, "library description must fit in two lines: %s" % d["desc"])
-		for pair in [["強化", d["milestone"], d["milestone_desc"]], ["スペシャル", d["special"], d["special_desc"]]]:
-			var text := "Lv6 %s：%s\n%s" % pair
-			check(_lines_needed(milestone, text) <= 4, "library %s box must fit in four lines: %s" % [pair[0], pair[2]])
+	for language in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		var t := _translate
+		for id in Balance.WEAPON_ORDER:
+			var d: Dictionary = Balance.WEAPONS[id]
+			check(_lines_needed(desc, t.call(d["desc"])) <= 2, "[%s] library description must fit in two lines: %s" % [language, t.call(d["desc"])])
+			for pair in [["Lv%d 強化：%s\n%s", d["milestone"], d["milestone_desc"]], ["Lv%d スペシャル：%s\n%s", d["special"], d["special_desc"]]]:
+				var text: String = t.call(pair[0]) % [6, t.call(pair[1]), t.call(pair[2])]
+				check(_lines_needed(milestone, text) <= 4, "[%s] library note must fit in four lines: %s" % [language, text])
+	TranslationServer.set_locale("ja")
 	layer.free()
 
 

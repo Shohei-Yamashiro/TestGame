@@ -27,6 +27,11 @@ window/size/initial_position_type=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/en.po")
+locale/fallback="ja"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

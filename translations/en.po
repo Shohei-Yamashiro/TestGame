@@ -1,0 +1,550 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# Title screen
+msgid "幾　何　学　サ　バ　イ　バ　ー"
+msgstr "G E O M E T R I C   S U R V I V O R"
+
+msgid "スタート"
+msgstr "Start"
+
+msgid "ハイスコア"
+msgstr "High Scores"
+
+msgid "ライブラリ"
+msgstr "Library"
+
+msgid "終了"
+msgstr "Quit"
+
+msgid "ライセンス"
+msgstr "Licenses"
+
+msgid "移動  WASD / 方向キー      攻撃  自動      ポーズ  Esc      Enter / Space でスタート"
+msgstr "Move  WASD / Arrow keys      Attack  Auto      Pause  Esc      Enter / Space to start"
+
+msgid "順位"
+msgstr "Rank"
+
+msgid "スコア"
+msgstr "Score"
+
+msgid "結果"
+msgstr "Result"
+
+msgid "日時"
+msgstr "Date"
+
+msgid "まだ記録がありません"
+msgstr "No records yet"
+
+msgid "戻る（Esc）"
+msgstr "Back (Esc)"
+
+# HUD, pause and level-up
+msgid "残り時間"
+msgstr "Time Left"
+
+msgid "撃破数"
+msgstr "Kills"
+
+msgid "WASD / 方向キーで移動    武器は自動で攻撃    Esc でポーズ"
+msgstr "Move with WASD / Arrow keys    Weapons fire on their own    Esc to pause"
+
+msgid "ポーズ"
+msgstr "Paused"
+
+msgid "Esc / P で再開"
+msgstr "Esc / P to resume"
+
+msgid "再開"
+msgstr "Resume"
+
+msgid "タイトルへ"
+msgstr "To Title"
+
+msgid "レベルアップ"
+msgstr "Level Up!"
+
+msgid "1つ選んでください（武器・パッシブ各4枠 / 武器はLv5の次にスペシャル）"
+msgstr "Pick one (up to 4 weapons + 4 passives; specials after Lv5)"
+
+msgid "★ %s  スペシャル：%s"
+msgstr "★ %s  Special: %s"
+
+msgid "◆ %s  強化：%s"
+msgstr "◆ %s  Upgrade: %s"
+
+msgid "・"
+msgstr " · "
+
+# Result
+msgid "タイムアップ！"
+msgstr "Time Up!"
+
+msgid "ゲームオーバー"
+msgstr "Game Over"
+
+msgid "もう一度（Enter）"
+msgstr "Retry (Enter)"
+
+msgid "ランクイン  %d位      BEST  %d"
+msgstr "Ranked #%d      BEST  %d"
+
+msgid "撃破 %d体  %d"
+msgstr "%d kills  %d"
+
+msgid "強化ボーナス  %d"
+msgstr "Upgrade bonus  %d"
+
+msgid "回復ボーナス  %d"
+msgstr "Heal bonus  %d"
+
+msgid "クリア  %d    残りHP  %d"
+msgstr "Clear  %d    HP left  %d"
+
+msgid "生存 %s / %s"
+msgstr "Survived %s / %s"
+
+# Library
+msgid "武器"
+msgstr "Weapon"
+
+msgid "パッシブ"
+msgstr "Passive"
+
+msgid "Lv%d 強化：%s\n%s"
+msgstr "Lv%d Upgrade: %s\n%s"
+
+msgid "Lv%d スペシャル：%s\n%s"
+msgstr "Lv%d Special: %s\n%s"
+
+msgid "%s：%s"
+msgstr "%s: %s"
+
+msgid "%.1f秒"
+msgstr "%.1fs"
+
+msgid "%d個"
+msgstr "%d"
+
+msgid "弱"
+msgstr "Low"
+
+msgid "中"
+msgstr "Mid"
+
+msgid "強"
+msgstr "High"
+
+# Passives
+msgid "攻撃力"
+msgstr "Power"
+
+msgid "全武器のダメージが増加"
+msgstr "All weapons deal more damage"
+
+msgid "ダメージ倍率"
+msgstr "Damage ×"
+
+msgid "攻撃速度"
+msgstr "Fire Rate"
+
+msgid "全武器の攻撃速度が上昇"
+msgstr "All weapons attack faster"
+
+msgid "攻撃速度倍率"
+msgstr "Fire rate ×"
+
+msgid "移動速度"
+msgstr "Move Speed"
+
+msgid "移動速度が増加"
+msgstr "Move faster"
+
+msgid "移動速度倍率"
+msgstr "Move speed ×"
+
+msgid "回収範囲"
+msgstr "Pickup Range"
+
+msgid "経験値と回復アイテムを引き寄せる範囲が拡大"
+msgstr "Pull in XP and healing items from farther away"
+
+msgid "回収範囲倍率"
+msgstr "Pickup range ×"
+
+msgid "最大HP"
+msgstr "Max HP"
+
+msgid "最大HPが増加（増えた分だけ回復）"
+msgstr "Max HP up (heals by the amount gained)"
+
+msgid "最大HP倍率"
+msgstr "Max HP ×"
+
+msgid "再生"
+msgstr "Regen"
+
+msgid "毎秒、最大HPの一定割合を回復"
+msgstr "Recover a share of max HP every second"
+
+msgid "毎秒の回復割合"
+msgstr "Healed per second"
+
+msgid "効果範囲"
+msgstr "Area"
+
+msgid "爆発・波・刃などの範囲とレーザーの太さが拡大"
+msgstr "Bigger blasts, waves and blades, and wider lasers"
+
+msgid "範囲倍率"
+msgstr "Area ×"
+
+msgid "装甲"
+msgstr "Armor"
+
+msgid "受けるダメージを軽減"
+msgstr "Take less damage"
+
+msgid "被ダメージ倍率"
+msgstr "Damage taken ×"
+
+msgid "成長"
+msgstr "Growth"
+
+msgid "獲得経験値が増加"
+msgstr "Gain more XP"
+
+msgid "経験値倍率"
+msgstr "XP ×"
+
+msgid "衝撃"
+msgstr "Impact"
+
+msgid "ノックバックが強くなる"
+msgstr "Stronger knockback"
+
+msgid "ノックバック倍率"
+msgstr "Knockback ×"
+
+# Weapons
+msgid "ダメージが増加"
+msgstr "Damage up"
+
+msgid "ダメージ"
+msgstr "Damage"
+
+msgid "攻撃速度が上昇"
+msgstr "Fire rate up"
+
+msgid "攻撃速度（/秒）"
+msgstr "Fire rate (/s)"
+
+msgid "ブラスター"
+msgstr "Blaster"
+
+msgid "一番近い敵へ弾を連射する"
+msgstr "Rapid-fires shots at the nearest enemy"
+
+msgid "マルチロック"
+msgstr "Multi-Lock"
+
+msgid "近い敵を2体まで同時に狙って撃つ"
+msgstr "Targets up to 2 nearby enemies at once"
+
+msgid "3連ロック・貫通弾"
+msgstr "Triple Lock"
+
+msgid "近い敵を3体まで同時に狙い、弾が敵を3体まで貫通する"
+msgstr "Targets up to 3 nearby enemies, and shots pierce up to 3 enemies"
+
+msgid "誘導弾"
+msgstr "Homing Missile"
+
+msgid "近くの敵へ曲がりながら飛ぶミサイルを撃つ"
+msgstr "Fires missiles that curve toward nearby enemies"
+
+msgid "発射数が増加"
+msgstr "More missiles"
+
+msgid "発射数"
+msgstr "Missiles"
+
+msgid "貫通ミサイル"
+msgstr "Piercing Missile"
+
+msgid "ミサイルが敵を2体まで貫通する"
+msgstr "Missiles pierce up to 2 enemies"
+
+msgid "爆裂弾"
+msgstr "Burst Missile"
+
+msgid "発射数+1。命中時に爆発し、周囲の敵も巻き込む"
+msgstr "+1 missile. Missiles explode on hit, catching enemies nearby"
+
+msgid "周回シールド"
+msgstr "Orbit Shield"
+
+msgid "自機の周りを回る刃が触れた敵を切り、敵の弾を消す"
+msgstr "Blades circle you, cutting enemies and erasing enemy shots"
+
+msgid "刃の数が増加"
+msgstr "More blades"
+
+msgid "刃の数"
+msgstr "Blades"
+
+msgid "大型ブレード"
+msgstr "Great Blades"
+
+msgid "刃が大きくなり、当たる範囲が広がる"
+msgstr "Bigger blades that hit a wider area"
+
+msgid "拡大リング"
+msgstr "Wide Ring"
+
+msgid "刃+1。回転半径と速度が上がり、敵の弾を跳ね返して攻撃に変える"
+msgstr "+1 blade. A wider, faster orbit that reflects enemy shots back as attacks"
+
+msgid "衝撃波"
+msgstr "Shockwave"
+
+msgid "定期的に自機から広がる波で周囲を攻撃する"
+msgstr "Sends out a wave that hits everything around you"
+
+msgid "範囲が拡大"
+msgstr "Bigger area"
+
+msgid "半径"
+msgstr "Radius"
+
+msgid "減速波"
+msgstr "Slowing Wave"
+
+msgid "波に当たった敵の移動速度を一定時間下げる"
+msgstr "Enemies hit by the wave move slower for a while"
+
+msgid "電磁シールド"
+msgstr "EM Field"
+
+msgid "電気が走るシールドを常に展開し、内側の敵を削りながら減速させ続ける"
+msgstr "Keeps a crackling field up that wears down and slows enemies inside"
+
+msgid "光の翼"
+msgstr "Wings of Light"
+
+msgid "背後へ光の翼を広げ、後ろの敵を切り払う"
+msgstr "Spreads wings of light behind you to cut down enemies at your back"
+
+msgid "射程"
+msgstr "Reach"
+
+msgid "羽根が増える"
+msgstr "More feathers"
+
+msgid "羽根の数"
+msgstr "Feathers"
+
+msgid "前方なぎ払い"
+msgstr "Forward Sweep"
+
+msgid "羽ばたきの後、翼を振り抜いて前方もなぎ払う"
+msgstr "After each flap, the wings swing through and sweep the front too"
+
+msgid "常時展開"
+msgstr "Ever-Spread"
+
+msgid "光の翼を広げ続けて背後を削り、一定間隔で前方もなぎ払う"
+msgstr "The wings stay open, grinding enemies behind and sweeping the front at intervals"
+
+msgid "レーザー"
+msgstr "Laser"
+
+msgid "近い敵の方向へ、一直線に貫くビームを放つ"
+msgstr "Fires a straight, piercing beam toward a nearby enemy"
+
+msgid "ビームが太くなる"
+msgstr "Wider beam"
+
+msgid "太さ"
+msgstr "Width"
+
+msgid "前後レーザー"
+msgstr "Twin Laser"
+
+msgid "前と後ろの2方向に同時に照射する"
+msgstr "Fires forward and backward at once"
+
+msgid "十字レーザー"
+msgstr "Cross Laser"
+
+msgid "4方向に同時に照射する"
+msgstr "Fires in 4 directions at once"
+
+msgid "連鎖電撃"
+msgstr "Chain Lightning"
+
+msgid "近くの敵に雷を落とし、そこから近い敵へ次々と連鎖させる"
+msgstr "Strikes a nearby enemy with lightning that chains from enemy to enemy"
+
+msgid "連鎖する数が増加"
+msgstr "More chain jumps"
+
+msgid "連鎖数"
+msgstr "Chain jumps"
+
+msgid "連鎖強化"
+msgstr "Longer Chain"
+
+msgid "連鎖する数が2増える"
+msgstr "+2 chain jumps"
+
+msgid "放電"
+msgstr "Discharge"
+
+msgid "連鎖した敵の周りにも放電し、近くの敵を巻き込む"
+msgstr "Each chained enemy discharges, catching enemies around it"
+
+msgid "テセラクト"
+msgstr "Tesseract"
+
+msgid "進行方向へ4次元立方体を放つ。止まるまでは敵を押し出して削り、止まった後は敵と敵弾を通さない壁になる"
+msgstr "Launches a 4D cube that pushes enemies until it stops, then walls off enemies and their shots"
+
+msgid "持続時間が伸びる"
+msgstr "Lasts longer"
+
+msgid "持続時間"
+msgstr "Duration"
+
+msgid "発射速度が上昇"
+msgstr "Launch rate up"
+
+msgid "発射速度（/秒）"
+msgstr "Launch rate (/s)"
+
+msgid "二重展開"
+msgstr "Twin Deploy"
+
+msgid "鋭角のV字状に2個同時に放つ"
+msgstr "Launches 2 at once in a narrow V"
+
+msgid "共鳴"
+msgstr "Resonance"
+
+msgid "止まった後も、触れた敵にダメージを与え続ける"
+msgstr "Keeps damaging enemies that touch it after it stops"
+
+msgid "設置機雷"
+msgstr "Mines"
+
+msgid "移動した跡に機雷を置く。敵が触れると爆発し、周囲を巻き込む"
+msgstr "Drops mines along your path. They explode when touched, catching enemies nearby"
+
+msgid "爆発範囲が拡大"
+msgstr "Bigger blasts"
+
+msgid "爆発半径"
+msgstr "Blast radius"
+
+msgid "設置速度が上昇"
+msgstr "Drop rate up"
+
+msgid "設置速度（/秒）"
+msgstr "Drop rate (/s)"
+
+msgid "設置上限が増加"
+msgstr "More mines at once"
+
+msgid "設置上限"
+msgstr "Mine limit"
+
+msgid "炎上"
+msgstr "Ignite"
+
+msgid "爆発に巻き込んだ敵が数秒間燃え、継続ダメージを受ける"
+msgstr "Enemies caught in a blast burn for a few seconds"
+
+msgid "延焼"
+msgstr "Wildfire"
+
+msgid "燃えている敵が倒れると、周りの敵に火が燃え移る"
+msgstr "Burning enemies spread the fire to nearby enemies when they fall"
+
+msgid "ドレインリンク"
+msgstr "Drain Link"
+
+msgid "HPを消費して最寄りの敵と光の線でつなぎ、削り続ける。与えたダメージの一部と撃破でHPを回復する"
+msgstr "Spends HP to link the nearest enemy with light and drain it. Heals from damage dealt and kills"
+
+msgid "吸収率が上昇"
+msgstr "Drain up"
+
+msgid "吸収率"
+msgstr "Drain"
+
+msgid "二重リンク"
+msgstr "Dual Link"
+
+msgid "最寄りの2体と同時につなぐ"
+msgstr "Links the 2 nearest enemies at once"
+
+msgid "連鎖吸収"
+msgstr "Chain Drain"
+
+msgid "つないだ敵を倒すと、近くの敵へ線が自動で移る"
+msgstr "When a linked enemy falls, the link jumps to a nearby enemy"
+
+# Library: fixed numbers per weapon
+msgid "ノックバック"
+msgstr "Knockback"
+
+msgid "ヒット頻度（/秒）"
+msgstr "Hits (/s)"
+
+msgid "回転数（周/秒）"
+msgstr "Spin (turns/s)"
+
+msgid "回転半径"
+msgstr "Orbit radius"
+
+msgid "シールド半径"
+msgstr "Field radius"
+
+msgid "シールド（/秒）"
+msgstr "Field (/s)"
+
+msgid "常時展開（/秒）"
+msgstr "Ever-Spread (/s)"
+
+msgid "連鎖距離"
+msgstr "Chain range"
+
+msgid "放電半径"
+msgstr "Discharge radius"
+
+msgid "大きさ"
+msgstr "Size"
+
+msgid "飛距離"
+msgstr "Travel"
+
+msgid "感知半径"
+msgstr "Trigger radius"
+
+msgid "延焼半径"
+msgstr "Spread radius"
+
+msgid "つなぐ距離"
+msgstr "Link range"
+
+msgid "切れる距離"
+msgstr "Break range"
+
+msgid "線が移る距離"
+msgstr "Jump range"

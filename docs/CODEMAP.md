@@ -3,14 +3,15 @@
 作業の前にこのファイルを読み、触る場所の当たりを付けてから、必要なファイルだけ開いてください。
 構成を変えたら（ファイルの追加・削除・役割の変更、画面・武器・敵の追加）、同じ PR でこのファイルも更新してください。
 
-最終更新：2026-12-05（T-20261205-007）
+最終更新：2026-12-06（T-20261206-002）
 
 ## 1. 全体像
 - Godot 4.7.2、GDScript のみ。3分間のサバイバー系アクション（攻撃は自動、移動だけ操作）
 - 画面は 1280×720（stretch：canvas_items、リサイズ不可）。レンダラーは Forward+（Windows は D3D12）、HDR 2D でグロー
 - 外部の画像・音声素材はなし。見た目はコード描画、効果音と BGM は `tools/audio/` の自作シンセで WAV を作って `assets/audio/` に置く
 - 調整値は `scripts/balance.gd`、色とアートの決まりは `scripts/palette.gd` に集めてある
-- 文言は日本語のみ（翻訳キーは未導入）。セーブは `user://save.cfg`（`%APPDATA%\NEON GEOMETRY`）
+- 言語：日本語がソース（スクリプトとシーン内の文字列）、英語は `translations/en.po`。シーンの固定の文言は自動で訳され、組み立てる文言と `balance.gd` の名前・説明は表示する所で `tr()`（静的関数では `TranslationServer.translate()`）を通す。初回は OS の言語、タイトル左下の「English / 日本語」で切り替えて `user://settings.cfg` に保存（`scripts/language.gd`）
+- セーブは `user://save.cfg`（`%APPDATA%\NEON GEOMETRY`）
 
 ## 2. フォルダ
 | 場所 | 中身 |
@@ -33,10 +34,12 @@
 | `scripts/item_icon.gd` | 武器・パッシブのアイコン描画 |
 | `scripts/title_deco.gd` | タイトルのネオンロゴ |
 | `scripts/licenses.gd` | ゲーム内のライセンス表示の中身 |
+| `scripts/language.gd` | 表示言語（OS 判定・保存・切り替え） |
+| `translations/en.po` | 英語の翻訳（日本語の文言が msgid） |
 | `scripts/ui/` | UI 画面ごとのスクリプト（シーンと同名。`status_panel.gd` は HUD 左上、`ui_text.gd` は共通の文字列処理） |
 | `assets/fonts/` | M PLUS 1・Noto Sans Symbols 2（OFL） |
 | `assets/audio/` | 生成した効果音と BGM（`tools/audio/generate_audio.gd` の出力） |
-| `docs/distribution/` | zip に入れる README.txt・LICENSE.txt（日本語） |
+| `docs/distribution/` | zip に入れる README.txt（日本語・英語）・LICENSE.txt（日本語） |
 | `docs/portfolio/` | 案内 PDF の原稿 `guide.html` と、PDF の日本語ファイル名 |
 
 ## 3. テスト（`tests/`）
@@ -45,7 +48,8 @@
 | `run_tests.ps1` | 一括実行（CI も使う）。`-Quick`・`-UpdateBaseline`・`-Perf` |
 | `run_tests.sh` | ハブの形の入口。`run_tests.ps1` を呼ぶだけ |
 | `check_scripts.gd` | 全スクリプト・シーンが読み込めるか |
-| `unit_tests.gd` | 回帰テスト（表の整合性・アートの決まり・出現・ランキング・経験値合体など） |
+| `unit_tests.gd` | 回帰テスト（表の整合性・アートの決まり・出現・ランキング・経験値合体、レベルアップとライブラリの文言が日英とも枠に収まるか、同梱フォントで全文字が描けるか など） |
+| `localization_tests.gd` | 英訳の抜け・使われていない訳・`%d` などの一致、OS による初期言語、タイトルの言語ボタン |
 | `smoke.gd` | 全武器スペシャルで 60 秒 |
 | `bot.gd`・`bot_baseline.txt` | 固定シードのボット。基準値との差は警告のみ |
 | `passive_study.*`・`bot_summary.ps1` | バランス調整用（CI では実行しない） |

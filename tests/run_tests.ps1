@@ -6,6 +6,7 @@
   1. Import      - builds the .godot cache (needed on a fresh checkout)
   2. Check       - every script and scene loads             (fails the run)
   3. Unit        - logic regression tests                   (fails the run)
+     L10n        - English translation coverage and switching (fails the run)
   4. Smoke       - all weapons at their special for 60 s    (fails the run)
   5. Bots        - fixed-seed bot runs, compared with tests/bot_baseline.txt
                    (differences are warnings only; script errors fail the run)
@@ -110,6 +111,7 @@ Complete-Godot (Start-Godot "import" ($headless + @("--import"))) -AllowExitCode
 
 Invoke-Step "check" ($headless + @("-s", "res://tests/check_scripts.gd")) '^CHECK ' | Out-Null
 Invoke-Step "unit" ($headless + @("-s", "res://tests/unit_tests.gd")) '^UNIT ' | Out-Null
+Invoke-Step "l10n" ($headless + @("-s", "res://tests/localization_tests.gd")) '^L10N ' | Out-Null
 Invoke-Step "smoke" ($fixed + @("-s", "res://tests/smoke.gd", "--", "nosave")) '^SMOKE ' | Out-Null
 
 if (-not $Quick) {

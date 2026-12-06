@@ -68,7 +68,7 @@ func _draw_logo(center: Vector2) -> void:
 	_neon_line(Vector2(center.x - half, top), Vector2(center.x + half * 0.35, top), CYAN)
 	_neon_line(Vector2(center.x - half * 0.35, bottom), Vector2(center.x + half, bottom), PINK)
 	if sub_font:
-		var sub := "幾　何　学　サ　バ　イ　バ　ー"
+		var sub := tr("幾　何　学　サ　バ　イ　バ　ー")
 		var sub_pos := Vector2(center.x - 400.0, bottom + 42.0)
 		for pass_data in [[16, 0.04], [9, 0.08]]:
 			var glow := PINK
