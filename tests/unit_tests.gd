@@ -1222,6 +1222,10 @@ func test_shuttle_special_fires_again_on_docking() -> void:
 	shuttle._dock(0, shuttle.barrels[0])
 	check(shuttle.barrels[0]["flying"], "the special should launch again the moment it docks")
 	check(is_equal_approx(shuttle.shot_size(), Balance.SHUTTLE_SPECIAL_SIZE), "the special shuttle is larger")
+	# A barrel left at home while the other is out must not stay there (it used to wait for a volley that never came).
+	shuttle.barrels[1]["flying"] = false
+	shuttle._physics_process(1.0 / 60.0)
+	check(shuttle.barrels[0]["flying"] and shuttle.barrels[1]["flying"], "with the special an idle barrel fires by itself")
 	game.free()
 
 
@@ -1310,6 +1314,8 @@ func test_burst_charges_on_the_move_and_fires_on_a_stop() -> void:
 	burst._physics_process(Balance.BURST_STOP_TIME * 0.5)
 	check(ahead.hp == 100000, "a brief gap between key presses must not release the charge")
 	burst._physics_process(Balance.BURST_STOP_TIME)
+	check(ahead.hp == 100000, "the spray needs a moment to reach an enemy this far out")
+	burst._physics_process(Balance.BURST_TRAVEL)
 	check(ahead.hp == 100000 - int(round(float(burst.stat("damage")) * 0.5)), "stopping should release the charge at its current power, lost %d" % (100000 - ahead.hp))
 	check(behind.hp == 100000, "the fan points at the thicker crowd, not at the lone enemy behind")
 	check(burst.charge == 0.0, "firing spends the charge")

@@ -61,9 +61,14 @@ func _draw() -> void:
 		var to: Vector2 = beam["to"]
 		# The tail retracts from the muzzle toward the far end.
 		var from: Vector2 = (beam["from"] as Vector2).lerp(to, ease(t, 1.6))
+		# Soft-edged layers that thin out toward the far end, so the beam has no visible sides or cut-off tip.
 		var glow := Palette.hdr(Palette.LASER, 1.0)
-		glow.a = 0.35 * fade
-		draw_line(from, to, glow, width * 2.2, true)
-		var core := Palette.hdr(Palette.LASER, 2.2)
+		glow.a = 0.45 * fade
+		SoftDraw.beam(self, from, to, width * 2.0, glow, 0.04, 0.3)
+		var body := Palette.hdr(Palette.LASER, 1.8)
+		body.a = 0.9 * fade
+		SoftDraw.beam(self, from, to, width * 0.8, body, 0.03, 0.25)
+		var core := Palette.hdr(Palette.LASER.lerp(Color.WHITE, 0.6), 2.4)
 		core.a = fade
-		draw_line(from, to, core, width * 0.6, true)
+		SoftDraw.beam(self, from, to, width * 0.3, core, 0.02, 0.2)
+		SoftDraw.glow(self, from, width * 1.6, Color(glow, 0.6 * fade))

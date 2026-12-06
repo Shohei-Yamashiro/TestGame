@@ -4,6 +4,7 @@ const Palette := preload("res://scripts/palette.gd")
 const Balance := preload("res://scripts/balance.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const Audio := preload("res://scripts/audio.gd")
+const SoftDraw := preload("res://scripts/soft_draw.gd")
 
 var id := ""
 var level := 1

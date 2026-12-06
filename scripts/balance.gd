@@ -291,9 +291,9 @@ const GRAVITY_TICK := 0.25
 # Pull reaches past the damage circle by this factor.
 const GRAVITY_PULL_REACH := 1.6
 # Pull speed: a flat part plus a share of the enemy's own speed, so fast enemies are still held.
-const GRAVITY_PULL := 110.0
-const GRAVITY_PULL_SHARE := 0.7
-const GRAVITY_COLLAPSE_RATIO := 6.0
+const GRAVITY_PULL := 80.0
+const GRAVITY_PULL_SHARE := 0.5
+const GRAVITY_COLLAPSE_RATIO := 4.0
 const GRAVITY_SPECIAL_RADIUS := 175.0
 const PRISM_RANGE := 560.0
 const PRISM_TICK := 0.2
@@ -317,6 +317,8 @@ const BURST_CONE := 0.35
 const BURST_WIDE_CONE := 0.56
 # A stop this long releases the charge; shorter gaps are just a change of direction.
 const BURST_STOP_TIME := 0.08
+# Seconds the spray takes to reach the end of the fan; enemies are hit as it gets to them.
+const BURST_TRAVEL := 0.18
 const BURST_MIN_CHARGE := 0.25
 # A full charge held this long goes off by itself, so the weapon still works for a player who never stops.
 const BURST_AUTO := 2.0

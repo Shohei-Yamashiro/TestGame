@@ -51,6 +51,9 @@ func _physics_process(delta: float) -> void:
 		barrel["flash"] = maxf(0.0, float(barrel["flash"]) - delta)
 		if barrel["flying"]:
 			_fly(i, barrel, delta)
+		elif is_special():
+			# With the special no barrel waits for the other: a shuttle at home goes out as soon as there is a target.
+			_relaunch(i)
 	queue_redraw()
 
 
@@ -133,8 +136,11 @@ func _dock(index: int, barrel: Dictionary) -> void:
 	barrel["trail"] = PackedVector2Array()
 	barrel["flash"] = 0.18
 	Audio.sfx("place", 1.3)
-	if not is_special():
-		return
+	if is_special():
+		_relaunch(index)
+
+
+func _relaunch(index: int) -> void:
 	var target := nearest_enemy(Balance.SHUTTLE_AIM_RANGE)
 	if target == null:
 		return
@@ -175,11 +181,10 @@ func _draw() -> void:
 			continue
 		var pos: Vector2 = barrel["pos"]
 		var trail: PackedVector2Array = barrel["trail"]
-		for k in range(1, trail.size()):
-			var t := float(k) / float(trail.size())
-			var ribbon := Palette.hdr(Palette.SHUTTLE, 1.2)
-			ribbon.a = 0.5 * t
-			draw_line(trail[k - 1], trail[k], ribbon, size * 0.7 * t, true)
+		if trail.size() >= 2:
+			var ribbon := Palette.hdr(Palette.SHUTTLE, 1.3)
+			ribbon.a = 0.55
+			SoftDraw.beam(self, trail[0], trail[trail.size() - 1], size * 0.8, ribbon, 0.6, 0.0)
 		var dir: Vector2 = barrel["dir"]
 		var glow := Palette.hdr(Palette.SHUTTLE, 1.0)
 		glow.a = 0.3

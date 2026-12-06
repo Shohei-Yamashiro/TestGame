@@ -4,7 +4,7 @@ extends "res://scripts/weapons/weapon.gd"
 # Lv3 marks a second group, the special marks three and stuns what it hits.
 
 const KNOCK := 12.0
-const PILLAR_SHOW := 0.3
+const PILLAR_SHOW := 0.5
 const PILLAR_HEIGHT := 900.0
 
 var _cd := 1.2
@@ -99,17 +99,23 @@ func _draw() -> void:
 			# A thin guide line from above, thickening as the strike nears.
 			var guide := Palette.hdr(Palette.STRIKE, 1.0)
 			guide.a = 0.15 + 0.25 * t
-			draw_line(at + Vector2(0, -PILLAR_HEIGHT), at, guide, 1.0 + 2.0 * t, true)
+			SoftDraw.beam(self, at, at + Vector2(0, -PILLAR_HEIGHT), 2.0 + 5.0 * t, guide, 0.0, 0.5)
 			continue
+		# Landed: brightest on the frame of impact, then the pillar thins and fades out upward.
 		var s := clampf((age - Balance.STRIKE_DELAY) / PILLAR_SHOW, 0.0, 1.0)
-		var fade := 1.0 - s * s
+		var fade := pow(1.0 - s, 1.5)
+		var thin := 1.0 - 0.85 * s
 		var top := at + Vector2(0, -PILLAR_HEIGHT)
-		var glow := Palette.hdr(Palette.STRIKE, 1.0)
-		glow.a = 0.3 * fade
-		draw_line(top, at, glow, r * 0.9 * (1.0 - 0.5 * s), true)
-		var core := Palette.hdr(Palette.STRIKE.lerp(Color.WHITE, 0.5), 2.4)
+		var glow := Palette.hdr(Palette.STRIKE, 1.2)
+		glow.a = 0.5 * fade
+		SoftDraw.beam(self, at, top, r * 0.9 * thin, glow, 0.0, 0.3 + 0.6 * s)
+		var body := Palette.hdr(Palette.STRIKE, 2.0)
+		body.a = 0.9 * fade
+		SoftDraw.beam(self, at, top, r * 0.4 * thin, body, 0.0, 0.3 + 0.6 * s)
+		var core := Palette.hdr(Palette.STRIKE.lerp(Color.WHITE, 0.6), 2.6)
 		core.a = fade
-		draw_line(top, at, core, r * 0.3 * (1.0 - 0.6 * s), true)
-		var pool := Palette.hdr(Palette.STRIKE, 1.6)
-		pool.a = 0.18 * fade
-		draw_circle(at, r * (0.6 + 0.4 * s), pool)
+		SoftDraw.beam(self, at, top, r * 0.14 * thin, core, 0.0, 0.3 + 0.6 * s)
+		# A pool of light hides where the pillar meets the ground.
+		var pool := Palette.hdr(Palette.STRIKE.lerp(Color.WHITE, 0.3), 2.0)
+		pool.a = 0.8 * fade
+		SoftDraw.glow(self, at, r * (0.7 + 0.5 * s), pool)

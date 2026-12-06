@@ -112,7 +112,7 @@ func _draw() -> void:
 		var turn := along.angle()
 		var glow := Palette.hdr(Palette.DRAIN, 1.0)
 		glow.a = 0.3 * fade
-		draw_line(from, to, glow, 6.0, true)
+		SoftDraw.beam(self, from, to, 7.0, Color(glow, 0.5 * fade), 0.08, 0.08)
 		var beam := Palette.hdr(Palette.DRAIN, 1.8)
 		beam.a = 0.8 * fade
 		draw_line(from, to, beam, 1.2, true)

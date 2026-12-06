@@ -1,11 +1,15 @@
 extends "res://scripts/weapons/weapon.gd"
 
-# Charge burst: charges while the ship moves and goes off the moment it stops, as a fan of light toward the
-# thickest crowd in reach. A full charge held too long fires by itself. Lv3 widens the fan; the special
+# Charge burst: charges while the ship moves and goes off the moment it stops, as a spray of pellets fanning
+# out toward the thickest crowd in reach. The pellets are the picture only: what is hit is decided by the fan,
+# each enemy once, as the front of the spray reaches it. A full charge held too long fires by itself. Lv3 widens the fan; the special
 # charges one stage past full and also blasts everything around the ship.
 
 const KNOCK := 18.0
-const FLASH_SHOW := 0.28
+const SHOT_FADE := 0.22
+const PELLETS := 14
+const PELLETS_PER_POWER := 12
+const MUZZLE_SHOW := 0.12
 const GAUGE_RADIUS := 30.0
 const AIM_SAMPLES := 24
 
@@ -13,8 +17,8 @@ var charge := 0.0
 var _still := 0.0
 var _full_time := 0.0
 var _time := 0.0
-# {"from", "dir", "reach", "cone", "age", "power"}
-var _flashes: Array[Dictionary] = []
+# {"from", "dir", "reach", "cone", "age", "power", "damage", "hit", "pellets"}
+var shots: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -59,11 +63,35 @@ func _physics_process(delta: float) -> void:
 			fire(aim, charge)
 			charge = 0.0
 			_full_time = 0.0
-	for i in range(_flashes.size() - 1, -1, -1):
-		_flashes[i]["age"] = float(_flashes[i]["age"]) + delta
-		if float(_flashes[i]["age"]) >= FLASH_SHOW:
-			_flashes.remove_at(i)
+	for i in range(shots.size() - 1, -1, -1):
+		var shot := shots[i]
+		shot["age"] = float(shot["age"]) + delta
+		_sweep(shot)
+		if float(shot["age"]) >= Balance.BURST_TRAVEL + SHOT_FADE:
+			shots.remove_at(i)
 	queue_redraw()
+
+
+# How far out the front of a shot's spray has got.
+func _front(shot: Dictionary) -> float:
+	return float(shot["reach"]) * clampf(float(shot["age"]) / Balance.BURST_TRAVEL, 0.0, 1.0)
+
+
+# Damages every enemy in the shot's fan that the front has reached and that this shot has not hit yet.
+func _sweep(shot: Dictionary) -> void:
+	var origin: Vector2 = shot["from"]
+	var dir: Vector2 = shot["dir"]
+	var front := _front(shot)
+	var hit: Dictionary = shot["hit"]
+	for enemy in enemies_in_circle(origin, front):
+		var id: int = enemy.get_instance_id()
+		if hit.has(id) or not _in_fan(origin, dir, enemy, front, float(shot["cone"])):
+			continue
+		hit[id] = true
+		var push: Vector2 = (enemy.global_position - origin).normalized()
+		enemy.take_damage(int(shot["damage"]), push, KNOCK)
+		if fx:
+			fx.hit_sparks(enemy.global_position, push, Palette.hdr(Palette.BURST, 1.5))
 
 
 func _in_fan(origin: Vector2, dir: Vector2, enemy: Node2D, far: float, half_angle: float) -> bool:
@@ -111,9 +139,6 @@ func fire(dir: Vector2, power: float) -> void:
 	var damage := maxi(1, int(round(float(damage_of(stat("damage"))) * power)))
 	Audio.sfx("laser", 0.7)
 	Audio.sfx("explode", 1.1)
-	for enemy in enemies_in_circle(origin, far):
-		if _in_fan(origin, dir, enemy, far, half):
-			enemy.take_damage(damage, (enemy.global_position - origin).normalized(), KNOCK)
 	if is_special():
 		var ring := area_of(Balance.BURST_RING)
 		var ring_damage := maxi(1, int(round(float(damage) * Balance.BURST_RING_RATIO)))
@@ -122,42 +147,47 @@ func fire(dir: Vector2, power: float) -> void:
 				enemy.take_damage(ring_damage, (enemy.global_position - origin).normalized(), KNOCK)
 		if fx:
 			fx.ring(origin, Palette.hdr(Palette.BURST, 1.8), ring, 0.3)
-	_flashes.append({"from": origin, "dir": dir, "reach": far, "cone": half, "age": 0.0, "power": power})
-	if fx:
-		for k in 5:
-			var spray := dir.rotated(lerpf(-half, half, float(k) / 4.0))
-			fx.hit_sparks(origin + spray * far * 0.5, spray, Palette.hdr(Palette.BURST, 1.5))
+	# Where each pellet flies is fixed by its number, so the same shot always looks the same.
+	var pellets: Array[Dictionary] = []
+	var count := PELLETS + int(round(float(PELLETS_PER_POWER) * power * half / Balance.BURST_CONE))
+	for k in count:
+		pellets.append({
+			"turn": lerpf(-half, half, fposmod(float(k) * 0.618034 + 0.31, 1.0)),
+			"far": 0.5 + 0.5 * fposmod(float(k) * 0.754878 + 0.17, 1.0),
+			"size": 2.6 + 2.6 * fposmod(float(k) * 0.569840, 1.0),
+		})
+	shots.append({"from": origin, "dir": dir, "reach": far, "cone": half, "age": 0.0, "power": power,
+		"damage": damage, "hit": {}, "pellets": pellets})
 	if game != null and game.camera != null:
 		game.camera.add_trauma(0.15 * minf(power, 2.0))
 
 
-func _fan(from: Vector2, dir: Vector2, radius: float, half: float) -> PackedVector2Array:
-	var points := PackedVector2Array([from])
-	for k in 13:
-		points.append(from + dir.rotated(lerpf(-half, half, float(k) / 12.0)) * radius)
-	return points
-
-
 func _draw() -> void:
-	for flash in _flashes:
-		var t := float(flash["age"]) / FLASH_SHOW
-		var fade := 1.0 - t * t
-		var from: Vector2 = flash["from"]
-		var dir: Vector2 = flash["dir"]
-		var far := float(flash["reach"])
-		var half := float(flash["cone"])
-		var fill := Palette.hdr(Palette.BURST, 1.2)
-		fill.a = 0.3 * fade
-		draw_colored_polygon(_fan(from, dir, far, half), fill)
-		var core := Palette.hdr(Palette.BURST.lerp(Color.WHITE, 0.4), 2.0)
-		core.a = 0.55 * fade
-		draw_colored_polygon(_fan(from, dir, far * (0.35 + 0.65 * t), half * 0.3), core)
-		var edge := Palette.hdr(Palette.BURST, 2.0)
-		edge.a = fade
-		for side in [-1.0, 1.0]:
-			draw_line(from, from + dir.rotated(half * side) * far, edge, 2.0, true)
-		# The wave front racing out along the fan.
-		draw_arc(from, far * (0.3 + 0.7 * t), dir.angle() - half, dir.angle() + half, 16, edge, 3.0, true)
+	for shot in shots:
+		var age := float(shot["age"])
+		var from: Vector2 = shot["from"]
+		var dir: Vector2 = shot["dir"]
+		var far := float(shot["reach"])
+		var out := clampf(age / Balance.BURST_TRAVEL, 0.0, 1.0)
+		# Pellets race out fast and slow to a stop, then twinkle out.
+		var eased := 1.0 - (1.0 - out) * (1.0 - out)
+		var fade := 1.0 - clampf((age - Balance.BURST_TRAVEL) / SHOT_FADE, 0.0, 1.0)
+		if age < MUZZLE_SHOW:
+			var muzzle := Palette.hdr(Palette.BURST.lerp(Color.WHITE, 0.5), 2.4)
+			muzzle.a = 1.0 - age / MUZZLE_SHOW
+			SoftDraw.glow(self, from, 26.0 + 20.0 * minf(float(shot["power"]), 2.0), muzzle)
+		for pellet: Dictionary in shot["pellets"]:
+			var way := dir.rotated(float(pellet["turn"]))
+			var at := from + way * far * float(pellet["far"]) * eased
+			var size := float(pellet["size"]) * (0.6 + 0.4 * fade)
+			var tail := Palette.hdr(Palette.BURST, 1.4)
+			tail.a = 0.6 * fade * (1.0 - out * 0.7)
+			SoftDraw.beam(self, at - way * (10.0 + 46.0 * (1.0 - out)), at, size * 0.9, tail, 0.7, 0.0)
+			var body := Palette.hdr(Palette.BURST.lerp(Color.WHITE, 0.45), 2.2)
+			body.a = fade
+			var side := way.orthogonal()
+			draw_colored_polygon(PackedVector2Array([at + way * size * 1.7, at + side * size * 0.7,
+				at - way * size * 1.7, at - side * size * 0.7]), body)
 	# The gauge: an arc round the ship that fills as it charges, and a second one beyond it when overcharging.
 	if charge <= 0.0:
 		return

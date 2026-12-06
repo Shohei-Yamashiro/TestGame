@@ -22,6 +22,7 @@
 | `scripts/game.gd` | 進行の中心：開始・ポーズ・終了、敵の押し合い、経験値と回復、レベルアップの候補、UI の切り替え |
 | `scripts/balance.gd` | 武器・パッシブ・敵・出現・スコアの調整値の表 |
 | `scripts/palette.gd` | 色定義とアートの決まり（味方は寒色・偶数角、敵は暖色・奇数角） |
+| `scripts/soft_draw.gd` | 帯・光線を端の辺が見えない形で描く部品（`beam`・`glow`）。演出で矩形を使うときはこれを通す（突進の予告線は例外） |
 | `scripts/spawner.gd` | 敵の出現（画面端の群れ・包囲リング）と、離れすぎた敵の呼び戻し |
 | `scripts/player.gd` | 自機（移動・HP・再生） |
 | `scripts/enemy.gd`・`enemy_shot.gd` | 敵（追跡・突進・砲台）と敵弾（周回シールドで反射） |
