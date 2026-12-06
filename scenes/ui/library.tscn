@@ -5,12 +5,7 @@
 [ext_resource type="Script" path="res://scripts/item_icon.gd" id="3_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile"]
-bg_color = Color(0.05, 0.09, 0.15, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.95, 1, 0.25)
+bg_color = Color(0.05, 0.09, 0.15, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -18,32 +13,29 @@ corner_radius_bottom_left = 8
 corner_detail = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile_hover"]
-bg_color = Color(0.08, 0.2, 0.3, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.95, 1, 0.7)
+bg_color = Color(0.08, 0.2, 0.3, 0.55)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 corner_detail = 1
+shadow_color = Color(0.35, 0.95, 1, 0.22)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile_selected"]
-bg_color = Color(0.1, 0.32, 0.45, 0.98)
+bg_color = Color(0.1, 0.32, 0.45, 0.6)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.35, 0.95, 1, 1)
+border_color = Color(0.35, 0.95, 1, 0.9)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 corner_detail = 1
-shadow_color = Color(0.35, 0.95, 1, 0.3)
-shadow_size = 8
+shadow_color = Color(0.35, 0.95, 1, 0.35)
+shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
 bg_color = Color(0.06, 0.1, 0.17, 0.85)
