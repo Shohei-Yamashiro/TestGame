@@ -1,9 +1,25 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://scenes/ui/ui_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/item_icon.gd" id="3_icon"]
 [ext_resource type="Script" path="res://scripts/ui/status_panel.gd" id="4_status"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_smoke"]
+bg_color = Color(0.02, 0.03, 0.06, 0.92)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.02, 0.03, 0.06, 0.75)
+shadow_size = 14
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+colors = PackedColorArray(0.02, 0.03, 0.06, 0.6, 0.02, 0.03, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fade"]
+gradient = SubResource("Gradient_fade")
+fill_to = Vector2(0, 1)
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -23,33 +39,78 @@ theme = ExtResource("2_theme")
 [node name="Shade" type="ColorRect" parent="Root"]
 layout_mode = 0
 offset_right = 1280.0
-offset_bottom = 76.0
+offset_bottom = 88.0
 mouse_filter = 2
 color = Color(0.02, 0.03, 0.06, 0.72)
 
+[node name="Fade" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_top = 89.0
+offset_right = 1280.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_fade")
+expand_mode = 1
+
+[node name="Smoke0" type="Panel" parent="Root"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 586.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_smoke")
+
+[node name="Smoke1" type="Panel" parent="Root"]
+layout_mode = 0
+offset_left = 588.0
+offset_top = 10.0
+offset_right = 692.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_smoke")
+
+[node name="Smoke2" type="Panel" parent="Root"]
+layout_mode = 0
+offset_left = 880.0
+offset_top = 10.0
+offset_right = 1020.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_smoke")
+
+[node name="Smoke3" type="Panel" parent="Root"]
+layout_mode = 0
+offset_left = 1130.0
+offset_top = 10.0
+offset_right = 1266.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_smoke")
+
 [node name="Rule" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_top = 76.0
+offset_top = 88.0
 offset_right = 1280.0
-offset_bottom = 77.0
+offset_bottom = 89.0
 mouse_filter = 2
 color = Color(0.35, 0.95, 1, 0.45)
 
 [node name="Status" type="Control" parent="Root"]
 layout_mode = 0
-offset_left = 18.0
-offset_top = 6.0
-offset_right = 220.0
-offset_bottom = 74.0
+offset_left = 22.0
+offset_top = 14.0
+offset_right = 224.0
+offset_bottom = 82.0
 mouse_filter = 2
 script = ExtResource("4_status")
 
 [node name="WeaponIcons" type="Control" parent="Root"]
 layout_mode = 0
-offset_left = 236.0
-offset_top = 18.0
-offset_right = 236.0
-offset_bottom = 18.0
+offset_left = 244.0
+offset_top = 24.0
+offset_right = 244.0
+offset_bottom = 24.0
 mouse_filter = 2
 
 [node name="Icon0" type="Control" parent="Root/WeaponIcons"]
@@ -80,19 +141,19 @@ icon_size = 34.0
 
 [node name="Divider" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_left = 403.0
-offset_top = 20.0
-offset_right = 404.0
-offset_bottom = 66.0
+offset_left = 411.0
+offset_top = 24.0
+offset_right = 412.0
+offset_bottom = 70.0
 mouse_filter = 2
 color = Color(0.35, 0.95, 1, 0.3)
 
 [node name="PassiveIcons" type="Control" parent="Root"]
 layout_mode = 0
-offset_left = 416.0
-offset_top = 18.0
-offset_right = 416.0
-offset_bottom = 18.0
+offset_left = 424.0
+offset_top = 24.0
+offset_right = 424.0
+offset_bottom = 24.0
 mouse_filter = 2
 
 [node name="Icon0" type="Control" parent="Root/PassiveIcons"]
@@ -124,9 +185,9 @@ icon_size = 34.0
 [node name="TimeCaption" type="Label" parent="Root"]
 layout_mode = 0
 offset_left = 580.0
-offset_top = 14.0
+offset_top = 10.0
 offset_right = 700.0
-offset_bottom = 36.0
+offset_bottom = 32.0
 theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 0.75)
 theme_override_font_sizes/font_size = 15
 text = "残り時間"
@@ -135,7 +196,7 @@ horizontal_alignment = 1
 [node name="TimeLabel" type="Label" parent="Root"]
 layout_mode = 0
 offset_left = 580.0
-offset_top = 32.0
+offset_top = 30.0
 offset_right = 700.0
 offset_bottom = 76.0
 theme_override_font_sizes/font_size = 34
@@ -144,43 +205,51 @@ horizontal_alignment = 1
 
 [node name="ScoreCaption" type="Label" parent="Root"]
 layout_mode = 0
-offset_left = 740.0
-offset_top = 15.0
-offset_right = 900.0
-offset_bottom = 37.0
+offset_left = 780.0
+offset_top = 10.0
+offset_right = 1010.0
+offset_bottom = 32.0
 theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 0.75)
 theme_override_font_sizes/font_size = 15
 text = "SCORE"
 
+horizontal_alignment = 2
+
 [node name="ScoreLabel" type="Label" parent="Root"]
 layout_mode = 0
-offset_left = 738.0
-offset_top = 33.0
-offset_right = 900.0
-offset_bottom = 77.0
+offset_left = 780.0
+offset_top = 30.0
+offset_right = 1010.0
+offset_bottom = 76.0
 theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
 theme_override_font_sizes/font_size = 30
 text = "0"
 
+horizontal_alignment = 2
+
 [node name="KillsCaption" type="Label" parent="Root"]
 layout_mode = 0
-offset_left = 920.0
-offset_top = 15.0
-offset_right = 1060.0
-offset_bottom = 37.0
+offset_left = 1070.0
+offset_top = 10.0
+offset_right = 1258.0
+offset_bottom = 32.0
 theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 0.75)
 theme_override_font_sizes/font_size = 15
 text = "撃破数"
 
+horizontal_alignment = 2
+
 [node name="KillsLabel" type="Label" parent="Root"]
 layout_mode = 0
-offset_left = 918.0
-offset_top = 33.0
-offset_right = 1060.0
-offset_bottom = 77.0
+offset_left = 1070.0
+offset_top = 30.0
+offset_right = 1258.0
+offset_bottom = 76.0
 theme_override_colors/font_color = Color(1, 0.55, 0.4, 1)
 theme_override_font_sizes/font_size = 30
 text = "0"
+
+horizontal_alignment = 2
 
 [node name="Hint" type="Label" parent="Root"]
 layout_mode = 0
