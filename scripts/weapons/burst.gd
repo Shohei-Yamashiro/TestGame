@@ -6,7 +6,7 @@ extends "res://scripts/weapons/weapon.gd"
 # charges one stage past full and also blasts everything around the ship.
 
 const KNOCK := 18.0
-const SHOT_FADE := 0.3
+const SHOT_FADE := 0.16
 const PELLETS := 5
 const PELLETS_PER_POWER := 5
 const TAIL := 90.0
@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 		var shot := shots[i]
 		shot["age"] = float(shot["age"]) + delta
 		_sweep(shot)
-		if float(shot["age"]) >= Balance.BURST_TRAVEL + SHOT_FADE:
+		if float(shot["age"]) >= Balance.BURST_TRAVEL + SHOT_FADE:  # the fade starts a little before the end of the fan
 			shots.remove_at(i)
 	queue_redraw()
 
@@ -154,7 +154,7 @@ func fire(dir: Vector2, power: float) -> void:
 	for k in count:
 		pellets.append({
 			"turn": lerpf(-half, half, fposmod(float(k) * 0.618034 + 0.31, 1.0)),
-			"far": 0.5 + 0.5 * fposmod(float(k) * 0.754878 + 0.17, 1.0),
+			"far": 0.8 + 0.2 * fposmod(float(k) * 0.754878 + 0.17, 1.0),
 			"size": 4.0 + 2.5 * fposmod(float(k) * 0.569840, 1.0),
 		})
 	shots.append({"from": origin, "dir": dir, "reach": far, "cone": half, "age": 0.0, "power": power,
@@ -169,22 +169,21 @@ func _draw() -> void:
 		var from: Vector2 = shot["from"]
 		var dir: Vector2 = shot["dir"]
 		var far := float(shot["reach"])
-		var out := clampf(age / Balance.BURST_TRAVEL, 0.0, 1.0)
-		# Pellets race out fast and slow to a stop, then twinkle out.
-		var eased := 1.0 - (1.0 - out) * (1.0 - out)
-		var fade := 1.0 - clampf((age - Balance.BURST_TRAVEL) / SHOT_FADE, 0.0, 1.0)
+		# Pellets never slow down: they keep their speed past the end of the fan and thin out as they go.
+		var flown := age / Balance.BURST_TRAVEL
+		var fade := 1.0 - clampf((age - Balance.BURST_TRAVEL * 0.8) / SHOT_FADE, 0.0, 1.0)
 		if age < MUZZLE_SHOW:
 			var muzzle := Palette.hdr(Palette.BURST.lerp(Color.WHITE, 0.5), 2.4)
 			muzzle.a = 1.0 - age / MUZZLE_SHOW
 			SoftDraw.glow(self, from, 26.0 + 20.0 * minf(float(shot["power"]), 2.0), muzzle)
 		for pellet: Dictionary in shot["pellets"]:
 			var way := dir.rotated(float(pellet["turn"]))
-			var at := from + way * far * float(pellet["far"]) * eased
+			var at := from + way * far * float(pellet["far"]) * flown
 			var size := float(pellet["size"]) * (0.6 + 0.4 * fade)
 			var tail := Palette.hdr(Palette.BURST, 1.4)
 			tail.a = 0.75 * fade
 			# The tail never reaches back past the muzzle, and shortens as the pellet slows.
-			var length := minf(TAIL * (1.0 - 0.6 * out), from.distance_to(at))
+			var length := minf(TAIL, from.distance_to(at))
 			SoftDraw.beam(self, at - way * length, at, size * 0.8, tail, 0.9, 0.0, 0.2)
 			var body := Palette.hdr(Palette.BURST.lerp(Color.WHITE, 0.45), 2.2)
 			body.a = fade
