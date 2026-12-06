@@ -6,6 +6,7 @@ extends SceneTree
 #   godot --path . --resolution 2000x2000 -s res://tools/store/render_key_art.gd -- square
 #   godot --path . --resolution 1260x1000 -s res://tools/store/render_key_art.gd -- cover
 #   godot --path . --resolution 1920x600 -s res://tools/store/render_key_art.gd -- banner
+# Add --lang=en after the layout for the English subtitle (GEOMETRIC SURVIVOR); the file gets an -en suffix.
 # Each layout renders at twice the store size and is scaled down, so lines stay smooth.
 # Output: dist/store-images/<version>/keyart/<name>.png (store size) and <name>@2x.png.
 # Deterministic: a fixed seed per layout.
@@ -54,6 +55,7 @@ var _frames := 0
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var key := "square" if args.is_empty() else str(args[0])
+	var english := "--lang=en" in args
 	if not LAYOUTS.has(key):
 		push_error("Unknown layout %s. Use one of %s." % [key, LAYOUTS.keys()])
 		quit(1)
@@ -68,6 +70,10 @@ func _initialize() -> void:
 	_build_environment()
 	var art := KeyArt.new()
 	art.layout = _layout
+	art.english = english
+	if english:
+		_layout = _layout.duplicate()
+		_layout["name"] = str(_layout["name"]) + "-en"
 	art.canvas_size = Vector2(render_size)
 	art.rng_seed = SEED + key.hash() % 1000
 	root.add_child(art)
@@ -118,6 +124,7 @@ class KeyArt extends Node2D:
 
 	var layout: Dictionary
 	var canvas_size := Vector2.ZERO
+	var english := false
 	var rng_seed := 0
 	var _rng := RandomNumberGenerator.new()
 	var _font := FontVariation.new()
@@ -336,7 +343,7 @@ class KeyArt extends Node2D:
 		var bottom := center.y + size * 0.52
 		_neon_line(Vector2(center.x - half, top), Vector2(center.x + half * 0.35, top), CYAN, scale)
 		_neon_line(Vector2(center.x - half * 0.35, bottom), Vector2(center.x + half, bottom), PINK, scale)
-		var sub := "幾　何　学　サ　バ　イ　バ　ー"
+		var sub := "G E O M E T R I C   S U R V I V O R" if english else "幾　何　学　サ　バ　イ　バ　ー"
 		var sub_size := int(size * 0.25)
 		var sub_width := total
 		var sub_pos := Vector2(center.x - sub_width * 0.5, bottom + 42.0 * scale)

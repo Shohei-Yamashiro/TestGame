@@ -2,13 +2,14 @@ extends SceneTree
 
 # Store screenshots for the current build. Needs a visible window (not --headless):
 #   godot --path . --fixed-fps 60 -s res://tools/store/capture_store_shots.gd
-#   godot --path . --fixed-fps 60 -s res://tools/store/capture_store_shots.gd -- --force
+#   godot --path . --fixed-fps 60 -s res://tools/store/capture_store_shots.gd -- --lang=en --force
+# --lang=ja (default) or --lang=en picks the UI language for the run; nothing is saved to settings.
 # Output: dist/store-images/<version>/, the version being application/config/version in project.godot.
-#   ja/          the shots to put on the store pages, numbered in page order (1280x720)
-#   square/      the same shots cropped to 720x720
-#   cover/       itch.io cover image candidates (630x500, cropped from the battle shots)
-#   candidates/  extra screens that are not on the pages by default (library, high scores)
-# Stops with an error when the version folder already exists; --force writes over it.
+#   <lang>/             the shots to put on the store pages, numbered in page order (1280x720)
+#   square/<lang>/      the same shots cropped to 720x720
+#   cover/<lang>/       itch.io cover image candidates (630x500, cropped from the battle shots)
+#   candidates/<lang>/  extra screens that are not on the pages by default (library)
+# Stops with an error when the language folder already exists; --force writes over it.
 # The run is deterministic: fixed seed, --fixed-fps 60, scores are not saved.
 
 const MAIN_SCENE := "res://scenes/main.tscn"
@@ -25,24 +26,41 @@ const LOADOUT := {
 }
 const SPECIAL_LOADOUT := ["blaster", "orbit", "laser", "chain"]
 const PASSIVES := {"attack": 2, "move": 3, "area": 2, "regen": 1}
+# The weapons added in v1.1.0, shown on a second run for shot 06.
+const NEW_LOADOUT := {
+	"gravity": 3,
+	"prism": 3,
+	"shuttle": 3,
+	"strike": 3,
+}
+const NEW_PASSIVES := {"shard": 3, "area": 2, "move": 3}
+const Language := preload("res://scripts/language.gd")
 
-enum Step { TITLE, LIBRARY, START, BATTLE, SPECIAL, LEVEL_UP, RESULT, DONE }
+enum Step { TITLE, LIBRARY, START, BATTLE, SPECIAL, LEVEL_UP, NEW_WEAPONS, RESULT, DONE }
 
 var _game
 var _out := ""
+var _lang := Language.JAPANESE
 var _step := Step.TITLE
 var _wait := 0
 
 
 func _initialize() -> void:
 	seed(SEED)
-	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	_out = ProjectSettings.globalize_path("%s/%s" % [OUT_ROOT, version])
-	if DirAccess.dir_exists_absolute(_out) and not "--force" in OS.get_cmdline_user_args():
-		push_error("%s already exists. Pass -- --force to write over it." % _out)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--lang="):
+			_lang = arg.trim_prefix("--lang=")
+	if not _lang in [Language.JAPANESE, Language.ENGLISH]:
+		push_error("Unknown language %s. Use --lang=ja or --lang=en." % _lang)
 		quit(1)
 		return
-	for sub in ["ja", "square", "cover", "candidates"]:
+	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
+	_out = ProjectSettings.globalize_path("%s/%s" % [OUT_ROOT, version])
+	if DirAccess.dir_exists_absolute(_out.path_join(_lang)) and not "--force" in OS.get_cmdline_user_args():
+		push_error("%s already exists. Pass -- --force to write over it." % _out.path_join(_lang))
+		quit(1)
+		return
+	for sub in [_lang, "square/" + _lang, "cover/" + _lang, "candidates/" + _lang]:
 		DirAccess.make_dir_recursive_absolute(_out.path_join(sub))
 	load("res://scripts/score_store.gd").persist = false
 	_game = (load(MAIN_SCENE) as PackedScene).instantiate()
@@ -53,27 +71,30 @@ func _process(_delta: float) -> bool:
 	if _game == null:
 		return true
 	_wait += 1
+	# The game applies the saved language in _ready, which runs after _initialize; set ours over it.
+	if _step == Step.TITLE and _wait == 1:
+		Language.apply(_lang)
 	match _step:
 		Step.TITLE:
 			if _wait == 100:
-				_shot("ja/01-title.png")
+				_shot("%s/01-title.png" % _lang)
 				_crop_square("01-title")
 				_game._open_library()
 				_game.library_layer.show_item("laser", true)
 				_next(Step.LIBRARY)
 		Step.LIBRARY:
 			if _wait == SETTLE_FRAMES:
-				_shot("candidates/library.png")
+				_shot("candidates/%s/library.png" % _lang)
 				_game.library_layer.close()
 				_next(Step.START)
 		Step.START:
 			if _wait == SETTLE_FRAMES:
-				_start_run()
+				_start_run(LOADOUT, PASSIVES)
 				_next(Step.BATTLE)
 		Step.BATTLE:
 			_keep_alive()
 			if _wait == 600:
-				_shot("ja/02-battle.png")
+				_shot("%s/02-battle.png" % _lang)
 				_crop_square("02-battle")
 				_crop_cover("02-battle", "cover-battle")
 				for id in SPECIAL_LOADOUT:
@@ -82,7 +103,7 @@ func _process(_delta: float) -> bool:
 		Step.SPECIAL:
 			_keep_alive()
 			if _wait == 300:
-				_shot("ja/03-special.png")
+				_shot("%s/03-special.png" % _lang)
 				_crop_square("03-special")
 				_crop_cover("03-special", "cover-special")
 				_game.pending_levels = 1
@@ -91,19 +112,27 @@ func _process(_delta: float) -> bool:
 			_game.player.hp = _game.player.max_hp
 			if _game.phase == _game.Phase.LEVEL_UP:
 				if _wait > 60:
-					_shot("ja/04-level-up.png")
+					_shot("%s/04-level-up.png" % _lang)
 					_crop_square("04-level-up")
 					_game._on_choice_pressed(0)
-					_game.elapsed = 179.0
-					_next(Step.RESULT)
+					_start_run(NEW_LOADOUT, NEW_PASSIVES)
+					_next(Step.NEW_WEAPONS)
 			else:
 				_wait = 0
+		Step.NEW_WEAPONS:
+			_keep_alive()
+			if _wait == 600:
+				_shot("%s/06-new-weapons.png" % _lang)
+				_crop_square("06-new-weapons")
+				_crop_cover("06-new-weapons", "cover-new-weapons")
+				_game.elapsed = 179.0
+				_next(Step.RESULT)
 		Step.RESULT:
 			if _game.phase == _game.Phase.LEVEL_UP:
 				_game._on_choice_pressed(0)
 			if _game.phase == _game.Phase.GAME_OVER and _game.game_over_layer.visible:
 				if _wait > 60:
-					_shot("ja/05-result.png")
+					_shot("%s/05-result.png" % _lang)
 					_crop_square("05-result")
 					_next(Step.DONE)
 			else:
@@ -119,14 +148,20 @@ func _next(step: Step) -> void:
 	_wait = 0
 
 
-func _start_run() -> void:
+# Starts the run on the first call; later calls swap the whole loadout in place (the HUD follows).
+func _start_run(loadout: Dictionary, passives: Dictionary) -> void:
 	_game._start_game()
-	for id in LOADOUT:
+	for id in _game.weapons.keys():
+		if not loadout.has(id):
+			_game.weapons[id].queue_free()
+			_game.weapons.erase(id)
+	_game.passives.clear()
+	for id in loadout:
 		if not _game.weapons.has(id):
 			_game._add_weapon(id)
-		_game.weapons[id].level = LOADOUT[id]
-	for id in PASSIVES:
-		_game.passives[id] = PASSIVES[id]
+		_game.weapons[id].level = loadout[id]
+	for id in passives:
+		_game.passives[id] = passives[id]
 	_game._apply_stats()
 	_game.elapsed = 140.0
 	var key := InputEventKey.new()
@@ -157,18 +192,18 @@ func _shot(rel: String) -> void:
 
 
 func _crop_square(name: String) -> void:
-	var image := Image.load_from_file(_out.path_join("ja/%s.png" % name))
+	var image := Image.load_from_file(_out.path_join("%s/%s.png" % [_lang, name]))
 	var x := (image.get_width() - SQUARE_SIZE) / 2
 	var y := (image.get_height() - SQUARE_SIZE) / 2
 	var square := image.get_region(Rect2i(x, y, SQUARE_SIZE, SQUARE_SIZE))
-	square.save_png(_out.path_join("square/%s-square.png" % name))
+	square.save_png(_out.path_join("square/%s/%s-square.png" % [_lang, name]))
 
 
 # Crops the widest centred area with the cover's aspect ratio, then scales it down.
 func _crop_cover(name: String, out_name: String) -> void:
-	var image := Image.load_from_file(_out.path_join("ja/%s.png" % name))
+	var image := Image.load_from_file(_out.path_join("%s/%s.png" % [_lang, name]))
 	var h := image.get_height()
 	var w := int(round(h * float(COVER_SIZE.x) / COVER_SIZE.y))
 	var cover := image.get_region(Rect2i((image.get_width() - w) / 2, 0, w, h))
 	cover.resize(COVER_SIZE.x, COVER_SIZE.y, Image.INTERPOLATE_LANCZOS)
-	cover.save_png(_out.path_join("cover/%s.png" % out_name))
+	cover.save_png(_out.path_join("cover/%s/%s.png" % [_lang, out_name]))
