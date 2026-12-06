@@ -45,17 +45,16 @@ func apply_layout(layout: String) -> void:
 			_place($Root/TimeLabel, 570, 30, 140, 46)
 			_number_block($Root/ScoreCaption, $Root/ScoreLabel, 780, 1010)
 			_number_block($Root/KillsCaption, $Root/KillsLabel, 1070, 1258)
-		"band_plates":
+		"band_smoke":
 			apply_layout("band")
 			shade.color = Color(PANEL_BG, 0.72)
 			for panel in _panels:
 				panel.queue_free()
 			_panels.clear()
-			_fade(root, 89, 18)
-			_panel(root, 10, 6, 548, 78)
-			_panel(root, 566, 6, 148, 78)
-			_panel(root, 772, 6, 250, 78)
-			_panel(root, 1052, 6, 218, 78)
+			_smoke(root, 14, 10, 572, 68)
+			_smoke(root, 588, 10, 104, 68)
+			_smoke(root, 880, 10, 140, 68)
+			_smoke(root, 1130, 10, 136, 68)
 			root.move_child(shade, 0)
 		"panels":
 			shade.visible = false
@@ -101,6 +100,22 @@ func _panel(root: Control, x: float, y: float, w: float, h: float) -> void:
 	style.border_color = PANEL_BORDER
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(4)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(panel, x, y, w, h)
+	root.add_child(panel)
+	root.move_child(panel, 0)
+	_panels.append(panel)
+
+
+# A dark patch with blurred edges and no outline, a step darker than the band behind the text.
+func _smoke(root: Control, x: float, y: float, w: float, h: float) -> void:
+	var panel := Panel.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(PANEL_BG, 0.92)
+	style.set_corner_radius_all(18)
+	style.shadow_color = Color(PANEL_BG, 0.75)
+	style.shadow_size = 14
 	panel.add_theme_stylebox_override("panel", style)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(panel, x, y, w, h)
