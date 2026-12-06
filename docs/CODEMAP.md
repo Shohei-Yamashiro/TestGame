@@ -32,7 +32,7 @@
 | `scripts/score_store.gd` | ハイスコア TOP10 の記録と保存（旧 TestGame の保存先からの引き継ぎも） |
 | `scripts/audio.gd` | 効果音と BGM の再生 |
 | `scripts/background.gd`・`fx.gd`・`fx_particles.gdshader` | 背景とパーティクル |
-| `scripts/item_icon.gd` | 武器・パッシブのアイコン描画 |
+| `scripts/item_icon.gd` | 武器・パッシブのアイコン描画（暗い台座に光る線画。コードで描く） |
 | `scripts/title_deco.gd` | タイトルのネオンロゴ |
 | `scripts/licenses.gd` | ゲーム内のライセンス表示の中身 |
 | `scripts/language.gd` | 表示言語（OS 判定・保存・切り替え） |
