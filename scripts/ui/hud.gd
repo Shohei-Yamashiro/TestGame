@@ -45,6 +45,18 @@ func apply_layout(layout: String) -> void:
 			_place($Root/TimeLabel, 570, 30, 140, 46)
 			_number_block($Root/ScoreCaption, $Root/ScoreLabel, 780, 1010)
 			_number_block($Root/KillsCaption, $Root/KillsLabel, 1070, 1258)
+		"band_plates":
+			apply_layout("band")
+			shade.color = Color(PANEL_BG, 0.72)
+			for panel in _panels:
+				panel.queue_free()
+			_panels.clear()
+			_fade(root, 89, 18)
+			_panel(root, 10, 6, 548, 78)
+			_panel(root, 566, 6, 148, 78)
+			_panel(root, 772, 6, 250, 78)
+			_panel(root, 1052, 6, 218, 78)
+			root.move_child(shade, 0)
 		"panels":
 			shade.visible = false
 			rule.visible = false
