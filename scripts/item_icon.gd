@@ -54,7 +54,16 @@ func _ready() -> void:
 	size = custom_minimum_size
 
 
+# Trial (T-20261206-005): glowing line-art icons that match the field. Items without a neon glyph yet keep the old look.
+static var neon_style := false
+const NEON_GLYPHS := ["blaster", "orbit", "tesseract", "attack", "magnet", "armor"]
+const NEON_BG := Color(0.03, 0.05, 0.09)
+
+
 func _draw() -> void:
+	if neon_style and (item_id == "" or item_id in NEON_GLYPHS):
+		_draw_neon()
+		return
 	var s := icon_size
 	var c := Vector2(s, s) * 0.5
 	var color: Color = COLORS.get(item_id, Color(0.5, 0.6, 0.7))
@@ -400,3 +409,118 @@ func _cross(c: Vector2, arm: float, half: float) -> PackedVector2Array:
 		c + Vector2(arm, half), c + Vector2(half, half), c + Vector2(half, arm), c + Vector2(-half, arm),
 		c + Vector2(-half, half), c + Vector2(-arm, half), c + Vector2(-arm, -half), c + Vector2(-half, -half),
 	])
+
+
+func _draw_neon() -> void:
+	var s := icon_size
+	var c := Vector2(s, s) * 0.5
+	var color: Color = COLORS.get(item_id, Color(0.5, 0.6, 0.7))
+	var special := is_weapon and level >= Balance.SPECIAL_STAGE
+	var frame := _neon_frame(c, s * 0.5 - 1.5)
+	draw_colored_polygon(frame, NEON_BG)
+	if item_id == "":
+		draw_polyline(Palette.closed(frame), Color(0.5, 0.6, 0.7, 0.3), 1.0, true)
+		return
+	# A faint wash of the item's colour inside the frame, brightest at the centre.
+	draw_circle(c, s * 0.38, Color(color.r, color.g, color.b, 0.10))
+	_glow_line(Palette.closed(frame), GOLD if special else color, 1.6 if special else 1.2, 0.8 if special else 0.55)
+	var k := s / 44.0
+	_neon_symbol(c, s * 0.36, color, k)
+	if show_pips:
+		_draw_pips(Vector2(s * 0.5, s + 7.0 * _pip_scale()), color.lightened(0.2))
+
+
+# Weapons: a square with cut corners (eight sides, keeping friendly shapes even-angled). Passives: a circle.
+func _neon_frame(c: Vector2, r: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	if not is_weapon:
+		for k in 40:
+			points.append(c + Vector2.from_angle(TAU * float(k) / 40.0) * r)
+		return points
+	var cut := r * 0.34
+	for p: Vector2 in [Vector2(-r + cut, -r), Vector2(r - cut, -r), Vector2(r, -r + cut), Vector2(r, r - cut),
+			Vector2(r - cut, r), Vector2(-r + cut, r), Vector2(-r, r - cut), Vector2(-r, -r + cut)]:
+		points.append(c + p)
+	return points
+
+
+# A stroke drawn three times: a wide faint halo, a coloured body and a near-white core, like the shapes in play.
+func _glow_line(points: PackedVector2Array, color: Color, width: float, strength := 1.0) -> void:
+	draw_polyline(points, Color(color.r, color.g, color.b, 0.12 * strength), width * 5.0, true)
+	draw_polyline(points, Color(color.r, color.g, color.b, 0.25 * strength), width * 2.8, true)
+	draw_polyline(points, Palette.hdr(Color(color.r, color.g, color.b, strength), 1.3), width * 1.5, true)
+	draw_polyline(points, Palette.hdr(Color(color.lerp(Color.WHITE, 0.7), strength), 1.6), width * 0.6, true)
+
+
+func _glow_shape(points: PackedVector2Array, color: Color, width: float) -> void:
+	draw_colored_polygon(points, Color(color.r, color.g, color.b, 0.28))
+	_glow_line(Palette.closed(points), color, width)
+
+
+func _neon_symbol(c: Vector2, r: float, color: Color, k: float) -> void:
+	var w := 1.5 * k
+	match item_id:
+		"blaster":
+			# The bolt as it flies in play: a pointed dart with two speed lines behind it.
+			_glow_shape(_along(c, r, -PI * 0.25, [
+				Vector2(1.05, 0), Vector2(0.45, 0.26), Vector2(-0.35, 0.12), Vector2(-0.35, -0.12), Vector2(0.45, -0.26),
+			]), color, w)
+			for lane: Array in [[0.0, -0.55, -1.05], [0.3, -0.5, -0.8], [-0.3, -0.5, -0.8]]:
+				var a := _along(c, r, -PI * 0.25, [Vector2(lane[1], lane[0]), Vector2(lane[2], lane[0])])
+				_glow_line(a, color, w * 0.8, 0.8)
+		"orbit":
+			# A faint orbit ring, the ship's core and three crescent blades riding the ring.
+			draw_arc(c, r * 0.82, 0.0, TAU, 40, Color(color.r, color.g, color.b, 0.35), w, true)
+			_glow_shape(Transform2D(0.0, c) * Palette.regular_polygon(4, r * 0.2, 0.0), color, w)
+			for i in 3:
+				var a := -PI * 0.5 + TAU * float(i) / 3.0
+				var blade := PackedVector2Array()
+				for t in 7:
+					blade.append(c + Vector2.from_angle(a + lerpf(-0.45, 0.45, float(t) / 6.0)) * r * 1.0)
+				for t in 7:
+					blade.append(c + Vector2.from_angle(a + lerpf(0.45, -0.45, float(t) / 6.0)) * r * (0.66 + 0.12 * absf(float(t) - 3.0) / 3.0))
+				_glow_shape(blade, color, w)
+		"tesseract":
+			# A 4D cube in projection: two squares at different turns joined corner to corner.
+			var outer := Palette.regular_polygon(4, r * 1.0, PI * 0.25 + 0.2)
+			var inner := Palette.regular_polygon(4, r * 0.48, PI * 0.25 - 0.35)
+			for i in 4:
+				outer[i] += c
+				inner[i] += c
+				draw_line(outer[i], inner[i], Color(color.r, color.g, color.b, 0.55), w * 0.9, true)
+			_glow_line(Palette.closed(outer), color, w)
+			_glow_shape(inner, color, w)
+		"attack":
+			# A blade of light pointing up and to the right, with a short guard.
+			_glow_shape(_along(c, r, -PI * 0.25, [
+				Vector2(1.1, 0), Vector2(0.8, 0.16), Vector2(-0.35, 0.16), Vector2(-0.35, -0.16), Vector2(0.8, -0.16),
+			]), color, w)
+			var guard := _along(c, r, -PI * 0.25, [Vector2(-0.4, 0.45), Vector2(-0.4, -0.45), Vector2(-0.45, 0), Vector2(-0.95, 0)])
+			_glow_line(PackedVector2Array([guard[0], guard[1]]), color, w)
+			_glow_line(PackedVector2Array([guard[2], guard[3]]), color, w)
+		"magnet":
+			# A horseshoe outline pulling in an XP gem shaped like the ones in play.
+			var u := PackedVector2Array()
+			var m := c + Vector2(0, r * 0.15)
+			for t in 13:
+				u.append(m + Vector2.from_angle(lerpf(0.0, PI, float(t) / 12.0)) * r * 0.85)
+			u.append(m + Vector2(-r * 0.85, -r * 0.7))
+			u.append(m + Vector2(-r * 0.42, -r * 0.7))
+			for t in 13:
+				u.append(m + Vector2.from_angle(lerpf(PI, 0.0, float(t) / 12.0)) * r * 0.42)
+			u.append(m + Vector2(r * 0.42, -r * 0.7))
+			u.append(m + Vector2(r * 0.85, -r * 0.7))
+			_glow_shape(u, color, w)
+			var gem := Palette.regular_polygon(4, r * 0.24, 0.0)
+			for i in 4:
+				gem[i] += c + Vector2(0, -r * 0.75)
+			_glow_shape(gem, Color(0.45, 1.0, 0.8), w)
+		"armor":
+			# A hexagonal barrier: two nested outlines with the inner one lit.
+			var outer := Palette.regular_polygon(6, r * 1.0, PI / 6.0)
+			var inner := Palette.regular_polygon(6, r * 0.55, PI / 6.0)
+			for i in 6:
+				outer[i] += c
+				inner[i] += c
+			_glow_line(Palette.closed(outer), color, w)
+			_glow_shape(inner, color, w)
