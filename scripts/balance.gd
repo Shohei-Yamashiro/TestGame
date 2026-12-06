@@ -400,29 +400,28 @@ const WEAPON_LV6 := {
 }
 # Fixed numbers outside the level arrays that a passive still scales, shown as extra table rows:
 # [passive, label, Lv1-5 value, Lv6 value, format]. Strings name a constant in this file, "" means "not used
-# at that stage" and null on Lv6 means "same as before". Knockback rows have no passive ("") and use the
-# weapon's own push, read as a grade.
+# at that stage" and null on Lv6 means "same as before". Knockback is not listed: no passive scales it any more,
+# and each weapon's push lives in its own script (KNOCK).
 # Keep in step with each weapon's area_of / cooldown_of / cooldown_mult / take_damage calls.
 const WEAPON_EXTRAS := {
-	"blaster": [["", "ノックバック", KNOCKBACK, null, "grade"]],
-	"homing": [["area", "爆発半径", "", "MISSILE_BLAST_RADIUS", ""], ["", "ノックバック", KNOCKBACK, null, "grade"]],
+	"blaster": [],
+	"homing": [["area", "爆発半径", "", "MISSILE_BLAST_RADIUS", ""]],
 	"orbit": [["rate", "ヒット頻度（/秒）", "ORBIT_HIT_COOLDOWN", null, ""], ["rate", "回転数（周/秒）", "ORBIT_SPEED", "ORBIT_SPECIAL_SPEED", "turns"],
-		["area", "回転半径", "ORBIT_RADIUS", "ORBIT_SPECIAL_RADIUS", ""], ["", "ノックバック", KNOCKBACK, 26.0, "grade"]],
-	"nova": [["area", "シールド半径", "", "RING_RADIUS", ""], ["rate", "シールド（/秒）", "", "AURA_TICK", ""], ["", "ノックバック", 14.0, null, "grade"]],
-	"laser": [["", "ノックバック", 6.0, null, "grade"]],
-	"wings": [["rate", "常時展開（/秒）", "", "WINGS_SPECIAL_TICK", ""], ["", "ノックバック", 18.0, null, "grade"]],
-	"chain": [["area", "連鎖距離", "CHAIN_JUMP", null, ""], ["area", "放電半径", "", "CHAIN_DISCHARGE_RADIUS", ""], ["", "ノックバック", 4.0, null, "grade"]],
-	"tesseract": [["area", "大きさ", "TESSERACT_RADIUS", null, ""], ["area", "飛距離", "TESSERACT_RANGE", null, ""], ["", "ノックバック", 6.0, null, "grade"]],
-	"mine": [["area", "感知半径", "MINE_TRIGGER", null, ""], ["area", "延焼半径", "", "MINE_SPREAD_RADIUS", ""], ["", "ノックバック", 12.0, null, "grade"]],
+		["area", "回転半径", "ORBIT_RADIUS", "ORBIT_SPECIAL_RADIUS", ""]],
+	"nova": [["area", "シールド半径", "", "RING_RADIUS", ""], ["rate", "シールド（/秒）", "", "AURA_TICK", ""]],
+	"laser": [],
+	"wings": [["rate", "常時展開（/秒）", "", "WINGS_SPECIAL_TICK", ""]],
+	"chain": [["area", "連鎖距離", "CHAIN_JUMP", null, ""], ["area", "放電半径", "", "CHAIN_DISCHARGE_RADIUS", ""]],
+	"tesseract": [["area", "大きさ", "TESSERACT_RADIUS", null, ""], ["area", "飛距離", "TESSERACT_RANGE", null, ""]],
+	"mine": [["area", "感知半径", "MINE_TRIGGER", null, ""], ["area", "延焼半径", "", "MINE_SPREAD_RADIUS", ""]],
 	"drain": [["area", "つなぐ距離", "DRAIN_RANGE", null, ""], ["area", "切れる距離", "DRAIN_BREAK", null, ""], ["area", "線が移る距離", "", "DRAIN_JUMP", ""]],
-	"gravity": [["", "ノックバック", 10.0, null, "grade"]],
+	"gravity": [],
 	"prism": [["rate", "照射（/秒）", "PRISM_TICK", null, ""], ["area", "拡散半径", "", "PRISM_BURST_RADIUS", ""]],
-	"shuttle": [["area", "弾の大きさ", "SHUTTLE_SIZE", "SHUTTLE_SPECIAL_SIZE", ""], ["", "ノックバック", 8.0, null, "grade"]],
-	"strike": [["", "ノックバック", 12.0, null, "grade"]],
-	"burst": [["area", "射程", "BURST_REACH", null, ""], ["area", "周囲の衝撃", "", "BURST_RING", ""], ["", "ノックバック", 18.0, null, "grade"]],
+	"shuttle": [["area", "弾の大きさ", "SHUTTLE_SIZE", "SHUTTLE_SPECIAL_SIZE", ""]],
+	"strike": [],
+	"burst": [["area", "射程", "BURST_REACH", null, ""], ["area", "周囲の衝撃", "", "BURST_RING", ""]],
 }
-# Knockback reads as a grade rather than a raw push distance.
-const KNOCK_GRADES := [[8.0, "弱"], [16.0, "中"], [INF, "強"]]
+
 
 # Gems: value thresholds for each look, and how close idle gems must be to fuse.
 const GEM_TIERS := [1, 3, 8, 20]

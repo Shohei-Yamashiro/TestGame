@@ -230,10 +230,6 @@ static func _format_extra(passive_id: String, format: String, value: Variant) ->
 		return "—"
 	if format == "turns":
 		return "%.2f" % (float(value) / TAU)
-	if format == "grade":
-		for grade: Array in Balance.KNOCK_GRADES:
-			if float(value) < float(grade[0]):
-				return str(TranslationServer.translate(grade[1]))
 	match passive_id:
 		"rate":
 			return "%.2f" % (1.0 / float(value))

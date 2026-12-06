@@ -132,15 +132,6 @@ msgstr "%.1fs"
 msgid "%d個"
 msgstr "%d"
 
-msgid "弱"
-msgstr "Low"
-
-msgid "中"
-msgstr "Mid"
-
-msgid "強"
-msgstr "High"
-
 # Passives
 msgid "攻撃力"
 msgstr "Power"
@@ -619,9 +610,6 @@ msgid "周囲の衝撃"
 msgstr "Ring blast"
 
 # Library: fixed numbers per weapon
-msgid "ノックバック"
-msgstr "Knockback"
-
 msgid "ヒット頻度（/秒）"
 msgstr "Hits (/s)"
 

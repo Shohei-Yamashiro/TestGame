@@ -108,7 +108,7 @@ func test_weapon_passive_rows_match_the_weapon_scripts() -> void:
 		var listed := {}
 		for entry: Array in Balance.WEAPON_EXTRAS.get(id, []):
 			check(entry.size() == 5, "%s row %s should have 5 fields" % [id, entry[1]])
-			check(entry[0] == "" or Balance.PASSIVES.has(entry[0]), "%s lists unknown passive %s" % [id, entry[0]])
+			check(Balance.PASSIVES.has(entry[0]), "%s lists unknown passive %s" % [id, entry[0]])
 			for source in [entry[2], entry[3]]:
 				if source is String and source != "":
 					check(consts.has(source), "%s names unknown constant %s" % [id, source])
@@ -144,15 +144,9 @@ func test_weapon_passive_rows_match_the_weapon_scripts() -> void:
 				check(Balance.STAT_PASSIVES.get(k.get_string(1), "") == passive, "%s: stat %s should be marked as %s" % [id, k.get_string(1), passive])
 		for name in listed:
 			check(used.has(name), "%s lists %s but never scales it" % [id, name])
-		var knock_rows := (Balance.WEAPON_EXTRAS.get(id, []) as Array).filter(func(e): return e[4] == "grade")
-		var push: float = float(script.get_script_constant_map().get("KNOCK", Balance.KNOCKBACK))
-		if push <= 0.0:
-			check(knock_rows.is_empty(), "%s never pushes, so it should not list knockback" % id)
-		else:
-			check(knock_rows.size() == 1 and is_equal_approx(float(knock_rows[0][2]), push), "%s knockback row should read %.0f" % [id, push])
-	var orbit_knock: Array = Balance.WEAPON_EXTRAS["orbit"].filter(func(e): return e[4] == "grade")[0]
-	var orbit_script := load("res://scripts/weapons/orbit.gd") as GDScript
-	check(is_equal_approx(float(orbit_knock[3]), float(orbit_script.get_script_constant_map()["SPECIAL_KNOCKBACK"])), "orbit special knockback row is stale")
+		# Knockback stays internal (each script's KNOCK): the library no longer lists it.
+		for entry: Array in Balance.WEAPON_EXTRAS.get(id, []):
+			check(entry[0] != "", "%s row %s has no passive behind it" % [id, entry[1]])
 	var wings_script := load("res://scripts/weapons/wings.gd") as GDScript
 	check(int(Balance.WEAPON_LV6["wings"]["feathers"]) == (wings_script.get_script_constant_map()["WING_ANGLES"] as Array).size(), "wings Lv6 feather count is stale")
 
@@ -175,9 +169,6 @@ func test_library_marks_rows_with_passives() -> void:
 	check(radius[0] == "78" and radius[Balance.MAX_STAGE] == "112", "fixed rows should switch to the special value in Lv6: %s" % [radius])
 	var blast := Library.extra_texts(["area", "", "", "MISSILE_BLAST_RADIUS", ""])
 	check(blast[0] == "—" and blast[Balance.MAX_STAGE] == "64", "special-only rows should be blank before Lv6: %s" % [blast])
-	var push := Library.extra_texts(["", "", 14.0, 26.0, "grade"])
-	check(push[0] == "中" and push[Balance.MAX_STAGE] == "強", "knockback should read as grades: %s" % [push])
-	check(Library.extra_texts(["", "", 6.0, null, "grade"])[Balance.MAX_STAGE] == "弱", "a null Lv6 keeps the earlier value")
 	check(Library.extra_texts(["rate", "", "ORBIT_HIT_COOLDOWN", null, ""])[0] == "2.00", "rate rows should read as hits per second")
 	check(Library.extra_texts(["rate", "", "ORBIT_SPEED", null, "turns"])[0] == "%.2f" % (Balance.ORBIT_SPEED / TAU), "spin rows should read as turns per second")
 	library.free()
