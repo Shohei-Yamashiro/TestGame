@@ -235,14 +235,16 @@ func _draw_symbol(c: Vector2, r: float, color: Color, w: float) -> void:
 			_glow_seg(guard[0], guard[1], color, w)
 			_glow_seg(guard[2], guard[3], color, w)
 		"rate":
-			# A speed gauge with its needle swung into the fast end.
-			_glow_line(_arc_points(c + Vector2(0, r * 0.3), r * 0.95, PI, TAU, 20), color, w)
-			for k in 5:
-				var d := Vector2.from_angle(PI + PI * float(k) / 4.0)
-				draw_line(c + Vector2(0, r * 0.3) + d * r * 0.7, c + Vector2(0, r * 0.3) + d * r * 0.85, faint, w, true)
-			var hub := c + Vector2(0, r * 0.3)
-			_glow_seg(hub, hub + Vector2.from_angle(-PI * 0.22) * r * 0.85, color, w * 1.1)
-			_glow_shape(_poly(hub, 8, r * 0.16, 0.0), color, w)
+			# Rapid fire: three shots close on each other's heels, streaking into a target reticle.
+			var target := c + Vector2(r * 0.45, -r * 0.45)
+			_glow_line(_arc_points(target, r * 0.42, 0.0, TAU, 24), color, w * 0.9)
+			for k in 4:
+				var d := Vector2.from_angle(PI * 0.5 * float(k))
+				_glow_seg(target + d * r * 0.42, target + d * r * 0.62, color, w * 0.7)
+			var dir := Vector2(1, -1).normalized()
+			for i in 3:
+				var head := c + Vector2(-r * 0.85, r * 0.85) + dir * r * (0.15 + 0.36 * float(i))
+				_glow_shape(_diamond(head, r * 0.13, r * 0.09, dir.angle()), color, w * 0.8)
 		"move":
 			# Three chevrons racing forward, the lead one brightest.
 			for i in 3:
@@ -292,26 +294,31 @@ func _draw_symbol(c: Vector2, r: float, color: Color, w: float) -> void:
 				_glow_seg(c + d * r * 0.62, c + d * r * 0.85, color, w * 0.9)
 				_glow_shape(_arrow_head(c + d * r * 1.15, d, r * 0.36, r * 0.24), color, w * 0.8)
 		"armor":
-			# A shield: a heater-shaped outline with a lit chevron across it.
-			var shield := PackedVector2Array([c + Vector2(-r * 0.8, -r * 0.85), c + Vector2(r * 0.8, -r * 0.85)])
-			for p: Vector2 in [Vector2(0.8, -0.1), Vector2(0.62, 0.42), Vector2(0.0, 1.0), Vector2(-0.62, 0.42), Vector2(-0.8, -0.1)]:
-				shield.append(c + p * r)
+			# A broad, round-bottomed shield with a lit chevron across it.
+			var shield := PackedVector2Array([c + Vector2(-r * 0.82, -r * 0.7), c + Vector2(r * 0.82, -r * 0.7), c + Vector2(r * 0.82, -r * 0.05)])
+			for k in 13:
+				var t := float(k) / 12.0
+				shield.append(c + Vector2(cos(t * PI) * r * 0.82, -r * 0.05 + sin(t * PI) * r * 0.8))
 			_glow_shape(shield, color, w)
-			_glow_line(PackedVector2Array([c + Vector2(-r * 0.45, -r * 0.2), c + Vector2(0, r * 0.15), c + Vector2(r * 0.45, -r * 0.2)]), color, w)
+			_glow_line(PackedVector2Array([c + Vector2(-r * 0.5, -r * 0.3), c + Vector2(0, r * 0.1), c + Vector2(r * 0.5, -r * 0.3)]), color, w)
 		"growth":
-			# One XP gem with a rising arrow beside it.
-			_glow_shape(_diamond(c + Vector2(-r * 0.25, r * 0.15), r * 0.75, r * 0.5, PI * 0.5), GEM_COLOR, w)
-			_glow_seg(c + Vector2(r * 0.6, r * 0.8), c + Vector2(r * 0.6, -r * 0.45), color, w)
-			_glow_shape(_arrow_head(c + Vector2(r * 0.6, -r * 0.95), Vector2.UP, r * 0.45, r * 0.3), color, w * 0.8)
+			# An XP gem growing: the gem nested in two larger outlines of itself, each fainter than the last.
+			_glow_shape(_diamond(c + Vector2(0, r * 0.1), r * 0.42, r * 0.28, PI * 0.5), GEM_COLOR, w)
+			_glow_line(Palette.closed(_diamond(c + Vector2(0, -r * 0.05), r * 0.72, r * 0.5, PI * 0.5)), color, w, 0.8)
+			_glow_line(Palette.closed(_diamond(c + Vector2(0, -r * 0.15), r * 0.92, r * 0.66, PI * 0.5)), color, w * 0.8, 0.45)
 		"knock":
-			# An enemy blown back from a hit: the burst where it struck, speed lines, and the enemy tumbling away.
-			var hit := c + Vector2(-r * 0.7, r * 0.1)
-			for k in 5:
-				var d := Vector2.from_angle(PI * 0.5 + PI * float(k) / 4.0)
-				_glow_seg(hit + d * r * 0.12, hit + d * r * 0.36, color, w * 0.8, 0.9)
-			for lane in [-0.3, 0.0, 0.3]:
-				draw_line(c + Vector2(-r * 0.3, r * (lane + 0.1)), c + Vector2(r * 0.12, r * (lane + 0.1)), faint, w, true)
-			_glow_shape(_poly(c + Vector2(r * 0.52, -r * 0.05), 3, r * 0.42, 0.35), color, w)
+			# An enemy rebounding hard: the ship's shock rings slam it, and it flies back off them.
+			var ship := c + Vector2(-r * 0.7, r * 0.0)
+			_glow_shape(_diamond(ship, r * 0.26, r * 0.26, 0.0), color, w)
+			for i in 2:
+				var rr := r * (0.5 + 0.32 * float(i))
+				_glow_line(_arc_points(ship, rr, -0.8, 0.8, 10), color, w * (1.1 - 0.3 * float(i)), 1.0 - 0.35 * float(i))
+			var path := _arc_points(c + Vector2(r * 0.25, r * 0.9), r * 0.85, -PI * 0.75, -PI * 0.3, 8)
+			for k in path.size() - 1:
+				if k % 2 == 0:
+					draw_line(path[k], path[k + 1], faint, w, true)
+			var enemy := c + Vector2(r * 0.72, -r * 0.42)
+			_glow_shape(_poly(enemy, 3, r * 0.38, -0.5), color, w)
 
 
 const SEG_WIDTH := 5.0
